@@ -36,6 +36,7 @@ const requiredFiles = [
   "styles/components.css",
   "scripts/site.js",
   "assets/favicon.svg",
+  "assets/fleur-de-lis.png",
   "assets/katex/katex.min.css",
 ];
 
