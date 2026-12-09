@@ -12,7 +12,7 @@ function readDist(rel) {
 }
 
 console.log("Running build & verification suite…");
-const { essays, notes, projects, books, brokenLinks } = buildSite();
+const { essays, notes, logEntries, projects, books, brokenLinks } = buildSite();
 
 // 1. Core routes & feeds exist
 const requiredFiles = [
@@ -73,6 +73,12 @@ const linkedNote = notes.find((n) => {
   return h.includes('class="backlinks-section"');
 });
 assert.ok(linkedNote, "Expected at least one note with reciprocal backlinks rendered");
+
+// 5b. Verify unified Home log rendered
+const homeHtml = readDist("index.html");
+assert.ok(logEntries.length >= 1, "Expected at least one entry parsed from content/log.md");
+assert.ok(homeHtml.includes('id="home-log-stream"'), "Expected unified Home log stream in index.html");
+assert.ok(homeHtml.includes('class="log-month"'), "Expected month grouping headings in Home log");
 
 // 6. Verify JSON indexes and RSS
 const previews = JSON.parse(readDist("previews.json"));

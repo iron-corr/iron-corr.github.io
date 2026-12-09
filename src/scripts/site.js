@@ -437,6 +437,36 @@
     });
   }
 
+  /* 8b. Home Unified Log Filtering (hides empty month groups automatically) */
+  const homeLogStream = document.getElementById("home-log-stream");
+  if (homeLogStream) {
+    const logRows = Array.from(homeLogStream.querySelectorAll("[data-log-kind]"));
+    const logGroups = Array.from(homeLogStream.querySelectorAll("[data-log-group]"));
+    const emptyLogMsg = document.getElementById("home-log-empty");
+
+    document.querySelectorAll("[data-filter-log]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.getAttribute("data-filter-log");
+        document.querySelectorAll("[data-filter-log]").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+
+        let totalVisible = 0;
+        logRows.forEach((row) => {
+          const show = kind === "all" || row.getAttribute("data-log-kind") === kind;
+          row.hidden = !show;
+          if (show) totalVisible++;
+        });
+
+        logGroups.forEach((group) => {
+          const hasVisible = Array.from(group.querySelectorAll("[data-log-kind]")).some((r) => !r.hidden);
+          group.hidden = !hasVisible;
+        });
+
+        if (emptyLogMsg) emptyLogMsg.hidden = totalVisible > 0;
+      });
+    });
+  }
+
   /* 9. Click-to-Zoom Image Lightbox */
   const lightbox = document.getElementById("image-lightbox");
   const lightboxImg = document.getElementById("lightbox-img");

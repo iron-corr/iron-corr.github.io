@@ -218,65 +218,61 @@ export function renderBaseLayout({
 </html>`;
 }
 
+function formatMonthYear(dateInput) {
+  if (!dateInput) return "Undated";
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return "Undated";
+  return d.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+}
+
+function formatShortMonthDay(dateInput) {
+  if (!dateInput) return "";
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    timeZone: "UTC",
+  });
+}
+
 export function renderHomePage({
   config,
   introHtml,
-  featuredEssays,
-  recentEssays,
-  recentNotes,
-  projects = [],
+  pinnedItems = [],
+  unifiedLog = [],
 }) {
-  const startHereHtml = featuredEssays.length
-    ? `<section class="home-section" aria-labelledby="start-here-heading">
-        <h2 id="start-here-heading" class="section-heading">Selected</h2>
-        <ul class="plain-list">
-          ${featuredEssays
-            .map(
-              (e) => `<li class="selected-item">
-                <a href="${e.url}" class="internal-link" data-preview="${e.url}">${escapeHtml(e.title)}</a>${e.summary ? `<span class="inline-desc"> — ${escapeHtml(e.summary)}</span>` : ""}
-              </li>`
-            )
-            .join("")}
-        </ul>
-      </section>`
+  const nl = config.newsletter;
+  const hasSubstack = Boolean(nl?.enabled && nl.substackUrl && nl.substackUrl.trim());
+  const topSubscribeHtml = nl?.enabled
+    ? `<div class="home-subscribe">
+        ${
+          hasSubstack
+            ? `<form class="newsletter-form newsletter-form-inline" action="${escapeHtml(nl.substackUrl.replace(/\/$/, ""))}/api/v1/free" method="post" target="_blank">
+                 <label class="sr-only" for="home-nl-email">Email address</label>
+                 <input id="home-nl-email" name="email" type="email" required placeholder="${escapeHtml(nl.placeholder)}" autocomplete="email" />
+                 <button type="submit">${escapeHtml(nl.buttonLabel)}</button>
+               </form>`
+            : `<p class="home-subscribe-note">Follow via <a href="/rss.xml">RSS</a> · Substack email subscription ready in <code>site.config.js</code>.</p>`
+        }
+      </div>`
     : "";
 
-  const essaysLedger = recentEssays
-    .map(
-      (e) => `<li class="ledger-row">
-        <time class="ledger-date" datetime="${formatDateISO(e.date)}">${formatDateISO(e.date)}</time>
-        <a href="${e.url}" class="ledger-title internal-link" data-preview="${e.url}">${escapeHtml(e.title)}</a>
-      </li>`
-    )
-    .join("");
-
-  const notesLedger = recentNotes
-    .map(
-      (n) => `<li class="ledger-row">
-        <time class="ledger-date" datetime="${formatDateISO(n.updated || n.date)}">${formatDateISO(n.updated || n.date)}</time>
-        <span class="ledger-title-wrap">
-          <a href="${n.url}" class="ledger-title internal-link" data-preview="${n.url}">${escapeHtml(n.title)}</a>
-          ${renderStatusGlyph(n.status)}
-        </span>
-      </li>`
-    )
-    .join("");
-
-  const projectsHtml = projects.length
-    ? `<section class="home-section" aria-labelledby="projects-heading">
-        <div class="section-head">
-          <h2 id="projects-heading" class="section-heading">Projects</h2>
-          <a href="/projects/" class="section-more">All</a>
-        </div>
+  const pinnedHtml = pinnedItems.length
+    ? `<section class="home-section home-pinned" aria-labelledby="pinned-heading">
+        <h2 id="pinned-heading" class="section-heading">Pinned</h2>
         <ul class="plain-list">
-          ${projects
-            .slice(0, 5)
-            .map((p) => {
-              const titleHtml = p.url
-                ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>`
-                : `<strong>${escapeHtml(p.name)}</strong>`;
-              return `<li class="project-home-item">
-                ${titleHtml}${p.description ? `<span class="inline-desc"> — ${escapeHtml(p.description)}</span>` : ""}
+          ${pinnedItems
+            .map((item) => {
+              const linkAttrs = item.internal
+                ? `class="internal-link" data-preview="${escapeHtml(item.url)}"`
+                : `target="_blank" rel="noopener noreferrer"`;
+              return `<li class="pinned-item">
+                <a href="${escapeHtml(item.url)}" ${linkAttrs}>${escapeHtml(item.title)}</a>${item.summary ? `<span class="inline-desc"> — ${escapeHtml(item.summary)}</span>` : ""}
               </li>`;
             })
             .join("")}
@@ -284,33 +280,85 @@ export function renderHomePage({
       </section>`
     : "";
 
+  // Group unified log entries by Month + Year
+  const groups = [];
+  const groupMap = new Map();
+  for (const item of unifiedLog) {
+    const label = formatMonthYear(item.date);
+    if (!groupMap.has(label)) {
+      const g = { label, items: [] };
+      groupMap.set(label, g);
+      groups.push(g);
+    }
+    groupMap.get(label).items.push(item);
+  }
+
+  const groupsHtml = groups
+    .map(
+      (g) => `<div class="log-group" data-log-group>
+        <h3 class="log-month">${escapeHtml(g.label)}</h3>
+        <ul class="log-entries">
+          ${g.items
+            .map((item) => {
+              const shortDate = formatShortMonthDay(item.date);
+              const isoDate = formatDateISO(item.date);
+
+              if (item.kind === "log") {
+                return `<li class="log-row log-row-entry" id="${escapeHtml(item.id)}" data-log-kind="log">
+                  <time class="log-date" datetime="${isoDate}">${escapeHtml(shortDate)}</time>
+                  <div class="log-content">
+                    ${item.title ? `<div class="log-entry-title">${escapeHtml(item.title)}</div>` : ""}
+                    <div class="log-entry-body prose">${item.html}</div>
+                  </div>
+                  <span class="log-kind">log</span>
+                </li>`;
+              }
+
+              const linkAttrs = item.internal
+                ? `class="log-link internal-link" data-preview="${escapeHtml(item.url)}"`
+                : `class="log-link" target="_blank" rel="noopener noreferrer"`;
+
+              return `<li class="log-row" data-log-kind="${escapeHtml(item.kind)}">
+                <time class="log-date" datetime="${isoDate}">${escapeHtml(shortDate)}</time>
+                <div class="log-content">
+                  <a href="${escapeHtml(item.url)}" ${linkAttrs}>${escapeHtml(item.title)}</a>${item.status ? ` ${renderStatusGlyph(item.status)}` : ""}
+                  ${item.kind === "project" && item.summary ? `<span class="inline-desc"> — ${escapeHtml(item.summary)}</span>` : ""}
+                </div>
+                <span class="log-kind">${escapeHtml(item.kind)}</span>
+              </li>`;
+            })
+            .join("")}
+        </ul>
+      </div>`
+    )
+    .join("");
+
   return `
   <div class="page-column">
     <section class="home-manifesto prose">
       ${introHtml}
+      ${topSubscribeHtml}
     </section>
 
-    ${startHereHtml}
+    ${pinnedHtml}
 
-    <section class="home-section" aria-labelledby="essays-heading">
-      <div class="section-head">
-        <h2 id="essays-heading" class="section-heading">Essays</h2>
-        <a href="/essays/" class="section-more">All</a>
+    <section class="home-section home-log" aria-labelledby="log-heading">
+      <div class="log-header">
+        <h2 id="log-heading" class="section-heading">Log</h2>
+        <div class="filter-bar log-filters" role="toolbar" aria-label="Filter home log">
+          <button type="button" class="filter-link is-active" data-filter-log="all">All</button>
+          <button type="button" class="filter-link" data-filter-log="essay">Essays</button>
+          <button type="button" class="filter-link" data-filter-log="note">Notes</button>
+          <button type="button" class="filter-link" data-filter-log="log">Log</button>
+          <button type="button" class="filter-link" data-filter-log="project">Projects</button>
+        </div>
       </div>
-      <ul class="ledger-list">${essaysLedger}</ul>
-    </section>
 
-    <section class="home-section" aria-labelledby="notes-heading">
-      <div class="section-head">
-        <h2 id="notes-heading" class="section-heading">Notes</h2>
-        <a href="/notes/" class="section-more">All</a>
+      <div class="log-stream" id="home-log-stream">
+        ${groupsHtml}
       </div>
-      <ul class="ledger-list">${notesLedger}</ul>
+      <p class="empty-filter-msg" id="home-log-empty" hidden>No entries in this category yet.</p>
     </section>
-
-    ${projectsHtml}
-
-    ${renderNewsletterBlock(config)}
   </div>`;
 }
 

@@ -2,15 +2,19 @@
   {
     "name": "Monograph Static Engine",
     "url": "https://github.com/iron-corr/iron-corr.github.io",
+    "date": "2026-12-09",
     "year": "2026",
     "status": "active",
+    "pinned": false,
     "description": "Zero-framework Node.js compiler turning plain Markdown into static HTML with Tufte sidenotes, KaTeX math, wikilinks, and backlinks."
   },
   {
     "name": "Example Project",
     "url": "",
+    "date": "2026-11-20",
     "year": "2026",
     "status": "archive",
+    "pinned": false,
     "description": "Replace or remove this placeholder in content/projects.json with your own tools, papers, or experiments."
   }
 ]

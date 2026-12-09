@@ -84,7 +84,7 @@ function loadCollection(dirName, collectionType) {
         updated: data.updated ? new Date(data.updated).toISOString() : "",
         status: data.status || (collectionType === "essay" ? "essay" : "seed"),
         certainty: data.certainty || "",
-        featured: Boolean(data.featured),
+        featured: Boolean(data.featured || data.pinned),
         dropcap: data.dropcap !== false,
         tags: Array.isArray(data.tags) ? data.tags : [],
         summary: data.summary || "",
@@ -101,6 +101,58 @@ function loadCollection(dirName, collectionType) {
       const db = new Date(b.updated || b.date || 0).getTime();
       return db - da;
     });
+}
+
+function loadLogEntries(docIndex, backlinkMap) {
+  const fullPath = path.join(CONTENT_DIR, "log.md");
+  if (!fs.existsSync(fullPath)) return [];
+
+  const raw = fs.readFileSync(fullPath, "utf8");
+  const lines = raw.split(/\r?\n/);
+  const rawEntries = [];
+  let current = null;
+
+  for (const line of lines) {
+    const m = line.match(/^##\s+(\d{4}-\d{2}-\d{2})(?:\s+[—–-]\s+(.+))?\s*$/);
+    if (m) {
+      if (current) rawEntries.push(current);
+      current = { dateStr: m[1], title: (m[2] || "").trim(), bodyLines: [] };
+    } else if (current) {
+      current.bodyLines.push(line);
+    }
+  }
+  if (current) rawEntries.push(current);
+
+  return rawEntries
+    .map((entry, idx) => {
+      const bodyMd = entry.bodyLines.join("\n").trim();
+      if (!bodyMd && !entry.title) return null;
+      const rendered = renderMarkdown(bodyMd, {
+        docIndex,
+        currentUrl: "/",
+        pagePrefix: `log-${idx}`,
+      });
+
+      const entryId = `log-${entry.dateStr}-${idx}`;
+      for (const targetUrl of rendered.outboundLinks) {
+        if (!backlinkMap.has(targetUrl)) backlinkMap.set(targetUrl, []);
+        backlinkMap.get(targetUrl).push({
+          url: `/#${entryId}`,
+          title: `Log (${entry.dateStr})`,
+          collection: "Log",
+        });
+      }
+
+      return {
+        id: entryId,
+        date: new Date(`${entry.dateStr}T12:00:00Z`).toISOString(),
+        dateStr: entry.dateStr,
+        title: entry.title,
+        html: rendered.html,
+        plain: stripMarkdown(bodyMd),
+      };
+    })
+    .filter(Boolean);
 }
 
 function loadSinglePage(fileName) {
@@ -254,10 +306,11 @@ export function buildSite() {
     }
   }
 
-  // 4. Load standalone pages, projects & bookshelf
+  // 4. Load standalone pages, log entries, projects & bookshelf
   const homePage = loadSinglePage("home.md");
   const nowPage = loadSinglePage("now.md");
   const colophonPage = loadSinglePage("colophon.md");
+  const logEntries = loadLogEntries(docIndex, backlinkMap);
   const projectsIntro = loadSinglePage("projects.md");
   const projectsPath = path.join(CONTENT_DIR, "projects.json");
   const projects = fs.existsSync(projectsPath)
@@ -275,8 +328,74 @@ export function buildSite() {
   const projectsIntroHtml = renderMarkdown(projectsIntro.content, { docIndex, currentUrl: "/projects/", pagePrefix: "projects" }).html;
   const bookshelfIntroHtml = renderMarkdown(bookshelfIntro.content, { docIndex, currentUrl: "/bookshelf/", pagePrefix: "books" }).html;
 
-  // 5. Render static HTML pages
-  const featuredEssays = essays.filter((e) => e.featured);
+  // 5. Assemble Pinned items + Unified Reverse-Chronological Home Log
+  const pinnedItems = [
+    ...essays
+      .filter((e) => e.featured)
+      .map((e) => ({
+        title: e.title,
+        url: e.url,
+        summary: e.summary,
+        kind: "essay",
+        internal: true,
+      })),
+    ...notes
+      .filter((n) => n.featured)
+      .map((n) => ({
+        title: n.title,
+        url: n.url,
+        summary: n.summary,
+        kind: "note",
+        internal: true,
+      })),
+    ...projects
+      .filter((p) => p.pinned)
+      .map((p) => ({
+        title: p.name,
+        url: p.url || "/projects/",
+        summary: p.description,
+        kind: "project",
+        internal: !p.url,
+      })),
+  ];
+
+  const unifiedLog = [
+    ...essays.map((e) => ({
+      kind: "essay",
+      date: e.date,
+      title: e.title,
+      url: e.url,
+      summary: e.summary,
+      internal: true,
+    })),
+    ...notes.map((n) => ({
+      kind: "note",
+      date: n.updated || n.date,
+      title: n.title,
+      url: n.url,
+      status: n.status,
+      internal: true,
+    })),
+    ...projects
+      .filter((p) => p.date || p.year)
+      .map((p) => ({
+        kind: "project",
+        date: p.date
+          ? new Date(`${p.date}T09:00:00Z`).toISOString()
+          : new Date(`${p.year}-01-01T00:00:00Z`).toISOString(),
+        title: p.name,
+        url: p.url || "/projects/",
+        summary: p.description,
+        internal: !p.url,
+      })),
+    ...logEntries.map((l) => ({
+      kind: "log",
+      id: l.id,
+      date: l.date,
+      title: l.title,
+      html: l.html,
+    })),
+  ].sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
 
   writeOut(
     "index.html",
@@ -290,10 +409,8 @@ export function buildSite() {
       content: renderHomePage({
         config,
         introHtml: homeHtml,
-        featuredEssays,
-        recentEssays: essays.slice(0, 8),
-        recentNotes: notes.slice(0, 8),
-        projects,
+        pinnedItems,
+        unifiedLog,
       }),
     })
   );
@@ -512,12 +629,12 @@ export function buildSite() {
 
   const elapsed = Math.round(performance.now() - t0);
   console.log(
-    `Built site in ${elapsed}ms: ${essays.length} essays, ${notes.length} notes, ${projects.length} projects, ${books.length} books.`
+    `Built site in ${elapsed}ms: ${essays.length} essays, ${notes.length} notes, ${logEntries.length} log entries, ${projects.length} projects, ${books.length} books.`
   );
   if (brokenLinks.length) {
     console.warn("Broken [[wikilinks]] detected:", brokenLinks);
   }
-  return { essays, notes, projects, books, brokenLinks };
+  return { essays, notes, logEntries, projects, books, brokenLinks };
 }
 
 // Run when executed directly

@@ -281,7 +281,7 @@ input:focus-visible {
    ========================================================================== */
 
 .home-manifesto {
-  margin-bottom: 2.3rem;
+  margin-bottom: 2rem;
 }
 
 .home-manifesto h1 {
@@ -289,11 +289,153 @@ input:focus-visible {
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.015em;
-  margin: 0 0 0.95rem;
+  margin: 0 0 0.9rem;
+}
+
+.home-subscribe {
+  margin-top: 1.15rem;
+}
+
+.home-subscribe-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
 }
 
 .home-section {
-  margin-top: 2.15rem;
+  margin-top: 2.2rem;
+}
+
+.home-pinned {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.home-log {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.log-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.log-header .section-heading {
+  margin-bottom: 0;
+}
+
+.log-filters {
+  margin-bottom: 0;
+  gap: 0.25rem 0.85rem;
+}
+
+.log-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 1.85rem;
+}
+
+.log-group[hidden] {
+  display: none;
+}
+
+.log-month {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+}
+
+.log-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.78rem;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 4.1rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.95rem;
+}
+
+.log-row[hidden] {
+  display: none;
+}
+
+.log-date {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.log-content {
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.56;
+}
+
+.log-entry-title {
+  font-weight: 500;
+  margin-bottom: 0.12rem;
+}
+
+.log-entry-body p {
+  margin: 0 0 0.45rem;
+  font-size: 0.97rem;
+  line-height: 1.56;
+  color: var(--ink-secondary);
+}
+
+.log-entry-body p:last-child {
+  margin-bottom: 0;
+}
+
+.log-kind {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .log-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.14rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .log-date {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 0.73rem;
+  }
+  .log-kind {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .log-content {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .section-head {
