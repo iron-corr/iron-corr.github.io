@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ink">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Essays — Your Name</title>
+  <meta name="description" content="Long-form essays by Your Name." />
+  <link rel="alternate" type="application/rss+xml" title="Your Name — RSS" href="/rss.xml" />
+  
+  <meta property="og:title" content="Essays — Your Name" />
+  <meta property="og:description" content="Long-form essays by Your Name." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/styles/fonts.css" />
+  <link rel="stylesheet" href="/assets/katex/katex.min.css" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/sidenotes.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('site-theme');
+        if (saved === 'ink' || saved === 'paper') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="page-essays-index">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="site-brand" aria-label="Your Name — Home">
+        <span class="brand-lys" aria-hidden="true"></span>
+        <span>Your Name</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <div class="nav-links"><a href="/essays/" class="nav-link is-active" aria-current="page">Essays</a><a href="/notes/" class="nav-link">Notes</a><a href="/projects/" class="nav-link">Projects</a><a href="/bookshelf/" class="nav-link">Bookshelf</a><a href="/now/" class="nav-link">Now</a></div>
+        <div class="nav-actions">
+          <button type="button" class="icon-btn search-trigger" data-open-palette aria-label="Search site" title="Search (⌘K or /)">
+            <svg class="icon-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn theme-toggle" data-toggle-theme aria-label="Toggle light / dark theme" title="Toggle theme">
+            <span class="theme-glyph" aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="site-main">
+    
+  <div class="page-column">
+    <header class="page-header">
+      <h1>Essays</h1>
+      <p class="page-lede">Long-form writing and structured investigations.</p>
+    </header>
+    <div class="index-list"><article class="index-entry">
+        <div class="index-entry-head">
+          <time class="index-entry-date" datetime="2026-12-09">2026-12-09</time>
+          <h2 class="index-entry-title">
+            <a href="/essays/specimen/" class="internal-link" data-preview="/essays/specimen/">Monograph Specimen</a>
+          </h2>
+        </div>
+        <p class="index-entry-summary">Starter specimen showing how Tufte sidenotes, KaTeX formulas, code blocks, and digital garden backlinks render across desktop and mobile.</p>
+      </article></div>
+  </div>
+  </main>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-row">
+        <div class="footer-links">
+          <a href="/colophon/">Colophon</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="/rss.xml">RSS</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+        <div class="footer-links"><a href="https://x.com/yourhandle" target="_blank" rel="noopener noreferrer">X / Twitter</a><span class="sep" aria-hidden="true">/</span><a href="https://github.com/iron-corr" target="_blank" rel="noopener noreferrer">GitHub</a><span class="sep" aria-hidden="true">/</span><a href="mailto:hello@example.com">Email</a></div>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Your Name</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Updated 2026-12-09</span>
+      </div>
+    </div>
+  </footer>
+  
+  <div class="palette-backdrop" id="command-palette" hidden aria-hidden="true">
+    <div class="palette-dialog" role="dialog" aria-modal="true" aria-label="Search and commands">
+      <div class="palette-header">
+        <svg class="icon-svg palette-search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input type="search" id="palette-input" class="palette-input" placeholder="Search essays, notes, projects, books…" autocomplete="off" spellcheck="false" />
+        <button type="button" class="palette-close" data-close-palette aria-label="Close search">Esc</button>
+      </div>
+      <ul class="palette-results" id="palette-results" role="listbox"></ul>
+      <div class="palette-footer">
+        <span><kbd>↑↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+  <div class="hover-preview" id="hover-preview" role="tooltip" hidden></div>
+  <div class="lightbox-backdrop" id="image-lightbox" hidden aria-hidden="true">
+    <figure class="lightbox-figure" role="dialog" aria-modal="true" aria-label="Image preview">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+  <script src="/scripts/site.js" defer></script>
+</body>
+</html>

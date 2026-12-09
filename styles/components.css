@@ -1,0 +1,350 @@
+/* ==========================================================================
+   Minimal Interactive Components
+   - Plain-text filter links, quiet newsletter strip, Gwern hover previews, ⌘K
+   ========================================================================== */
+
+.filter-bar,
+.tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.filter-link {
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  min-height: 34px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.filter-link:hover {
+  color: var(--ink);
+}
+
+.filter-link.is-active {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+
+.empty-filter-msg {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  padding: 1.2rem 0;
+}
+
+/* Quiet Unboxed Newsletter Strip */
+.newsletter-strip {
+  margin-top: 2.6rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.newsletter-desc,
+.newsletter-pending {
+  margin: 0 0 0.75rem;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.54;
+}
+
+.newsletter-pending code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--bg-subtle);
+  padding: 0.08rem 0.28rem;
+  border-radius: var(--radius-sm);
+}
+
+.newsletter-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.newsletter-form input[type="email"] {
+  flex: 1 1 210px;
+  min-height: 38px;
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.newsletter-form button {
+  min-height: 38px;
+  padding: 0.4rem 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.newsletter-form button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Gwern-Style Hover Link Preview Popover (Desktop Pointer Only)
+   ========================================================================== */
+
+.hover-preview {
+  position: fixed;
+  z-index: 600;
+  width: min(330px, calc(100vw - 24px));
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popover);
+  padding: 0.8rem 0.95rem;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.hover-preview.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hover-preview-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.3rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hover-preview-title {
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 0.32rem;
+}
+
+.hover-preview-excerpt {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.46;
+  color: var(--ink-secondary);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hover-preview {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Silent Command Palette (⌘K or /)
+   ========================================================================== */
+
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  background: rgba(17, 17, 17, 0.38);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(12vh, 92px) 1rem 1rem;
+}
+
+.palette-backdrop[hidden] {
+  display: none;
+}
+
+.palette-dialog {
+  width: min(540px, 100%);
+  max-height: min(72dvh, 500px);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.palette-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.palette-search-icon {
+  color: var(--ink-muted);
+}
+
+.palette-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  padding: 0.2rem 0;
+  min-width: 0;
+}
+
+.palette-input:focus {
+  outline: none;
+}
+
+.palette-close {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
+}
+
+.palette-results {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.palette-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.palette-item:hover,
+.palette-item.is-selected {
+  background: var(--accent-soft);
+}
+
+.palette-item-title {
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+
+.palette-item-kind {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.palette-empty {
+  padding: 1.25rem 0.7rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.palette-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.9rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.palette-footer kbd {
+  font-family: var(--font-mono);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.04rem 0.28rem;
+  margin-right: 0.22rem;
+}
+
+@media (max-width: 600px) {
+  .palette-backdrop {
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.65rem 0.75rem;
+  }
+  .palette-dialog {
+    max-height: 82dvh;
+  }
+  .palette-item {
+    padding: 0.75rem 0.7rem;
+  }
+  .palette-footer {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Minimal Click-to-Zoom Image Lightbox
+   ========================================================================== */
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(10, 11, 14, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  cursor: zoom-out;
+}
+
+.lightbox-backdrop[hidden] {
+  display: none;
+}
+
+.lightbox-figure {
+  margin: 0;
+  max-width: min(94vw, 1280px);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lightbox-figure img {
+  max-width: 100%;
+  max-height: 82dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.lightbox-figure figcaption {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #C5C8D0;
+  text-align: center;
+  max-width: 60ch;
+}
+

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Your Name — Essays &amp; Notes</title>
+    <link>https://iron-corr.github.io/</link>
+    <description>Essays, working notes, and an annotated bookshelf.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 09 Dec 2026 16:52:33 GMT</lastBuildDate>
+    <atom:link href="https://iron-corr.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Monograph Specimen</title>
+      <link>https://iron-corr.github.io/essays/specimen/</link>
+      <guid isPermaLink="true">https://iron-corr.github.io/essays/specimen/</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Starter specimen showing how Tufte sidenotes, KaTeX formulas, code blocks, and digital garden backlinks render across desktop and mobile.</description>
+    </item>
+    <item>
+      <title>Evergreen Notes</title>
+      <link>https://iron-corr.github.io/notes/evergreen-notes/</link>
+      <guid isPermaLink="true">https://iron-corr.github.io/notes/evergreen-notes/</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Short placeholder note showing how settled notes connect to essays and other fragments.</description>
+    </item>
+    <item>
+      <title>Working Fragment</title>
+      <link>https://iron-corr.github.io/notes/working-fragment/</link>
+      <guid isPermaLink="true">https://iron-corr.github.io/notes/working-fragment/</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Example seed-stage note demonstrating maturity filtering and bidirectional backlinks.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ink">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Colophon — Your Name</title>
+  <meta name="description" content="Typography, design principles, and technical architecture." />
+  <link rel="alternate" type="application/rss+xml" title="Your Name — RSS" href="/rss.xml" />
+  
+  <meta property="og:title" content="Colophon — Your Name" />
+  <meta property="og:description" content="Typography, design principles, and technical architecture." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/styles/fonts.css" />
+  <link rel="stylesheet" href="/assets/katex/katex.min.css" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/sidenotes.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('site-theme');
+        if (saved === 'ink' || saved === 'paper') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="page-simple">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="site-brand" aria-label="Your Name — Home">
+        <span class="brand-lys" aria-hidden="true"></span>
+        <span>Your Name</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <div class="nav-links"><a href="/essays/" class="nav-link">Essays</a><a href="/notes/" class="nav-link">Notes</a><a href="/projects/" class="nav-link">Projects</a><a href="/bookshelf/" class="nav-link">Bookshelf</a><a href="/now/" class="nav-link">Now</a></div>
+        <div class="nav-actions">
+          <button type="button" class="icon-btn search-trigger" data-open-palette aria-label="Search site" title="Search (⌘K or /)">
+            <svg class="icon-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn theme-toggle" data-toggle-theme aria-label="Toggle light / dark theme" title="Toggle theme">
+            <span class="theme-glyph" aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="site-main">
+    
+  <div class="page-column">
+    <header class="page-header">
+      <h1>Colophon</h1>
+      <p class="page-lede">Typography, design principles, and technical architecture.</p>
+      <p class="page-updated">Updated <time datetime="2026-12-09">Dec 9, 2026</time></p>
+    </header>
+    <div class="prose">
+      <p>This site is built for longevity, quiet reading, and minimal surface area.</p>
+<h2 id="design-amp-typography">Design &amp; Typography<a class="heading-anchor" href="#design-amp-typography" aria-label="Permalink to Design &amp;amp; Typography">§</a></h2>
+<ul>
+<li><strong>Typefaces:</strong> Body prose and headings are set in <em>Newsreader</em> (an optical-size editorial serif with true italics and oldstyle figures). Dates, indices, code, and keyboard hints are set in <em>IBM Plex Mono</em>.</li>
+<li><strong>Palette:</strong> Dark charcoal ink (<code>#101114</code>) and off-white typography (<code>#E8E9EC</code>), accented with slate-blue (<code>#82AAD9</code>), alongside an optional pure-white light mode (<code>#FFFFFF</code>) with Archival Navy (<code>#1F3A5F</code>).</li>
+<li><strong>Marginalia:</strong> Footnotes render as Edward Tufte–style sidenotes in the right margin on wide viewports (<code>&gt;= 1280px</code>) and expand inline on tap for mobile readers—without requiring JavaScript.</li>
+</ul>
+<h2 id="architecture">Architecture<a class="heading-anchor" href="#architecture" aria-label="Permalink to Architecture">§</a></h2>
+<ul>
+<li><strong>Zero frontend frameworks &amp; zero third-party requests:</strong> Plain Markdown files in <code>content/</code> compile via a small, self-contained Node.js build script (<code>scripts/build.mjs</code>) directly into semantic HTML5, modular vanilla CSS, self-hosted <code>.woff2</code> fonts, self-hosted KaTeX assets, and a single progressive-enhancement script.</li>
+<li><strong>Machine-readable outputs:</strong> Every essay and note is also served as raw Markdown (<code>.md</code>), indexed in <code>/llms.txt</code>, and syndicated via <code>/rss.xml</code>.</li>
+</ul>
+<h2 id="keyboard-shortcuts">Keyboard Shortcuts<a class="heading-anchor" href="#keyboard-shortcuts" aria-label="Permalink to Keyboard Shortcuts">§</a></h2>
+<ul>
+<li><code>⌘K</code> / <code>Ctrl+K</code> or <code>/</code> — Open search &amp; command palette.</li>
+<li><code>Esc</code> — Close open dialogs.</li>
+</ul>
+
+    </div>
+  </div>
+  </main>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-row">
+        <div class="footer-links">
+          <a href="/colophon/">Colophon</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="/rss.xml">RSS</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+        <div class="footer-links"><a href="https://x.com/yourhandle" target="_blank" rel="noopener noreferrer">X / Twitter</a><span class="sep" aria-hidden="true">/</span><a href="https://github.com/iron-corr" target="_blank" rel="noopener noreferrer">GitHub</a><span class="sep" aria-hidden="true">/</span><a href="mailto:hello@example.com">Email</a></div>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Your Name</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Updated 2026-12-09</span>
+      </div>
+    </div>
+  </footer>
+  
+  <div class="palette-backdrop" id="command-palette" hidden aria-hidden="true">
+    <div class="palette-dialog" role="dialog" aria-modal="true" aria-label="Search and commands">
+      <div class="palette-header">
+        <svg class="icon-svg palette-search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input type="search" id="palette-input" class="palette-input" placeholder="Search essays, notes, projects, books…" autocomplete="off" spellcheck="false" />
+        <button type="button" class="palette-close" data-close-palette aria-label="Close search">Esc</button>
+      </div>
+      <ul class="palette-results" id="palette-results" role="listbox"></ul>
+      <div class="palette-footer">
+        <span><kbd>↑↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+  <div class="hover-preview" id="hover-preview" role="tooltip" hidden></div>
+  <div class="lightbox-backdrop" id="image-lightbox" hidden aria-hidden="true">
+    <figure class="lightbox-figure" role="dialog" aria-modal="true" aria-label="Image preview">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+  <script src="/scripts/site.js" defer></script>
+</body>
+</html>

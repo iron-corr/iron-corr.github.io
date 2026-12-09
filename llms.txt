@@ -1,0 +1,21 @@
+# Your Name
+
+> Essays, working notes, and an annotated bookshelf.
+
+## Essays
+- [Monograph Specimen](https://iron-corr.github.io/essays/specimen.md): Starter specimen showing how Tufte sidenotes, KaTeX formulas, code blocks, and digital garden backlinks render across desktop and mobile.
+
+## Notes
+- [Evergreen Notes](https://iron-corr.github.io/notes/evergreen-notes.md) (settled): Short placeholder note showing how settled notes connect to essays and other fragments.
+- [Working Fragment](https://iron-corr.github.io/notes/working-fragment.md) (seed): Example seed-stage note demonstrating maturity filtering and bidirectional backlinks.
+
+## Projects
+- [Monograph Static Engine](https://github.com/iron-corr/iron-corr.github.io): Zero-framework Node.js compiler turning plain Markdown into static HTML with Tufte sidenotes, KaTeX math, wikilinks, and backlinks.
+- Example Project: Replace or remove this placeholder in content/projects.json with your own tools, papers, or experiments.
+
+## Pages
+- [Projects](https://iron-corr.github.io/projects/): 2 listed projects
+- [Bookshelf](https://iron-corr.github.io/bookshelf/): 2 annotated books
+- [Now](https://iron-corr.github.io/now/): Current focus and inquiries
+- [Colophon](https://iron-corr.github.io/colophon/): Design philosophy and technical architecture
+- [RSS Feed](https://iron-corr.github.io/rss.xml)
