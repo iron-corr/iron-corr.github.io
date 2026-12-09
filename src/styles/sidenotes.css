@@ -1,0 +1,409 @@
+/* ==========================================================================
+   Monograph Reading Grid, Sticky Left TOC & Tufte Sidenotes
+   - Desktop >= 1280px: 3-column scholarly grid (TOC | 62ch Prose | Sidenotes)
+   - Tablet/Mobile < 1280px: 1-column + collapsible <details> TOC + zero-JS
+     tap-to-expand inline sidenotes with generous touch hitboxes
+   ========================================================================== */
+
+.monograph-shell {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.monograph-article {
+  min-width: 0;
+  max-width: var(--measure);
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Article Header */
+.article-header {
+  margin-bottom: 2.1rem;
+  padding-bottom: 1.45rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.article-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.kicker-back {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.kicker-back:hover {
+  color: var(--accent);
+}
+
+.article-title {
+  margin: 0 0 0.55rem;
+  font-size: var(--text-h1);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.article-subtitle {
+  margin: 0 0 1.05rem;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.article-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-top: 0.85rem;
+}
+
+.article-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.meta-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-sm);
+}
+
+.article-raw-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.text-btn,
+.text-link {
+  background: none;
+  border: none;
+  padding: 0.15rem 0.2rem;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.text-btn:hover,
+.text-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Table of Contents (Desktop Left Rail + Mobile Collapsible Details)
+   ========================================================================== */
+
+.toc-rail,
+.toc-rail-empty {
+  display: none;
+}
+
+.toc-mobile {
+  display: block;
+  margin: 0 0 1.9rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.toc-mobile summary {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-mobile summary::after {
+  content: "+";
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.toc-mobile[open] summary::after {
+  content: "−";
+}
+
+.toc-count {
+  color: var(--ink-muted);
+  margin-left: 0.35rem;
+  margin-right: auto;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.toc-item a {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 0.15rem 0;
+}
+
+.toc-item a:hover,
+.toc-item a.is-current {
+  color: var(--accent);
+}
+
+.toc-depth-3 {
+  padding-left: 0.85rem;
+  font-size: 0.84rem;
+}
+
+/* ==========================================================================
+   Tufte Sidenotes & Margin Notes
+   Base (Mobile & Tablet < 1280px): Inline tap-to-expand, zero-JS required
+   ========================================================================== */
+
+.sidenote-wrapper {
+  display: inline;
+}
+
+input.margin-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+label.margin-toggle {
+  cursor: pointer;
+  display: inline-block;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 500;
+  vertical-align: super;
+  line-height: 0;
+  /* Generous invisible tap target for mobile thumbs */
+  padding: 0.65rem 0.45rem;
+  margin: -0.65rem -0.25rem;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+label.sidenote-number::after {
+  content: attr(data-sn-num);
+  display: inline-block;
+  padding: 0.05em 0.22em;
+  border-radius: 2px;
+  transition: background-color 0.15s ease;
+}
+
+label.margin-toggle:hover::after,
+label.marginnote-symbol:hover {
+  background: var(--accent-soft);
+}
+
+.sidenote,
+.marginnote {
+  display: none;
+  font-size: 0.89rem;
+  line-height: 1.56;
+  color: var(--ink-secondary);
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Expanded inline block on mobile/tablet */
+input.margin-toggle:checked + .sidenote,
+input.margin-toggle:checked + .marginnote {
+  display: block;
+  margin: 0.85rem 0 1.1rem;
+  padding: 0.72rem 1rem;
+  background: var(--bg-elevated);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.sidenote-index {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Wide Desktop (>= 1280px): 3-Column Scholarly Monograph Grid
+   ========================================================================== */
+
+@media (min-width: 1280px) {
+  .monograph-shell {
+    max-width: 1220px;
+    display: grid;
+    grid-template-columns: 205px minmax(0, var(--measure)) 260px;
+    column-gap: 3rem;
+    align-items: start;
+    justify-content: center;
+  }
+
+  .monograph-article {
+    grid-column: 2;
+    margin: 0;
+    width: 100%;
+  }
+
+  .toc-rail {
+    display: block;
+    grid-column: 1;
+  }
+
+  .toc-sticky {
+    position: sticky;
+    top: 2.2rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+
+  .toc-title {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .toc-list {
+    margin-top: 0;
+    border-left: 1px solid var(--border);
+    padding-left: 0.8rem;
+  }
+
+  .toc-item a {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .toc-item a.is-current {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .toc-mobile {
+    display: none;
+  }
+
+  /* Float Tufte sidenotes cleanly into the right 260px margin */
+  label.margin-toggle {
+    cursor: default;
+    padding: 0 0.12rem;
+    margin: 0;
+  }
+
+  label.marginnote-symbol {
+    display: none;
+  }
+
+  .sidenote,
+  .marginnote {
+    display: block !important;
+    float: right;
+    clear: right;
+    width: 245px;
+    margin-right: -293px;
+    margin-top: 0.18rem;
+    margin-bottom: 1.05rem;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    position: relative;
+  }
+
+  .sidenote.is-highlighted,
+  .marginnote.is-highlighted {
+    color: var(--ink);
+  }
+}
+
+/* ==========================================================================
+   Backlinks Section
+   ========================================================================== */
+
+.backlinks-section {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.backlinks-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.backlinks-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.96rem;
+}
+
+.backlink-kind {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

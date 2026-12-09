@@ -1,0 +1,489 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import matter from "gray-matter";
+import config from "../site.config.js";
+import {
+  renderMarkdown,
+  stripMarkdown,
+  computeReadingStats,
+  slugify,
+  escapeHtml,
+} from "./markdown.mjs";
+import {
+  renderBaseLayout,
+  renderHomePage,
+  renderEssaysIndex,
+  renderNotesIndex,
+  renderArticlePage,
+  renderBookshelfPage,
+  renderSimplePage,
+  renderNotFoundPage,
+  formatDateISO,
+} from "./templates.mjs";
+
+const ROOT = process.cwd();
+const CONTENT_DIR = path.join(ROOT, "content");
+const SRC_DIR = path.join(ROOT, "src");
+const DIST_DIR = path.join(ROOT, "dist");
+
+function ensureDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+function writeOut(relPath, content) {
+  const fullPath = path.join(DIST_DIR, relPath);
+  ensureDir(path.dirname(fullPath));
+  fs.writeFileSync(fullPath, content, "utf8");
+}
+
+function copyDirRecursive(src, dest) {
+  if (!fs.existsSync(src)) return;
+  ensureDir(dest);
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDirRecursive(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+function loadCollection(dirName, collectionType) {
+  const dir = path.join(CONTENT_DIR, dirName);
+  if (!fs.existsSync(dir)) return [];
+
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".md") && !f.startsWith("_"));
+
+  return files
+    .map((file) => {
+      const slug = file.replace(/\.md$/, "");
+      const rawFile = fs.readFileSync(path.join(dir, file), "utf8");
+      const { data, content } = matter(rawFile);
+      if (data.draft === true) return null;
+
+      const stats = computeReadingStats(content);
+      const plainExcerpt =
+        data.summary ||
+        stripMarkdown(content).slice(0, 210).replace(/\s+\S*$/, "") + "…";
+
+      return {
+        slug,
+        collection: collectionType,
+        dirName,
+        url: `/${dirName}/${slug}/`,
+        rawUrl: `/${dirName}/${slug}.md`,
+        title: data.title || slug,
+        subtitle: data.subtitle || "",
+        date: data.date ? new Date(data.date).toISOString() : "",
+        updated: data.updated ? new Date(data.updated).toISOString() : "",
+        status: data.status || (collectionType === "essay" ? "essay" : "seed"),
+        certainty: data.certainty || "",
+        featured: Boolean(data.featured),
+        dropcap: data.dropcap !== false,
+        tags: Array.isArray(data.tags) ? data.tags : [],
+        summary: data.summary || "",
+        excerpt: plainExcerpt,
+        words: stats.words,
+        minutes: stats.minutes,
+        body: content,
+        rawFile,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      const da = new Date(a.updated || a.date || 0).getTime();
+      const db = new Date(b.updated || b.date || 0).getTime();
+      return db - da;
+    });
+}
+
+function loadSinglePage(fileName) {
+  const fullPath = path.join(CONTENT_DIR, fileName);
+  if (!fs.existsSync(fullPath)) {
+    return { data: {}, content: "" };
+  }
+  const raw = fs.readFileSync(fullPath, "utf8");
+  return matter(raw);
+}
+
+function escapeXml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function buildRss(configObj, items) {
+  const baseUrl = configObj.url.replace(/\/$/, "");
+  const nowRfc = new Date().toUTCString();
+  const entries = items
+    .map((item) => {
+      const pubDate = item.date ? new Date(item.date).toUTCString() : nowRfc;
+      const link = `${baseUrl}${item.url}`;
+      return `    <item>
+      <title>${escapeXml(item.title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <pubDate>${pubDate}</pubDate>
+      <description>${escapeXml(item.summary || item.excerpt)}</description>
+    </item>`;
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escapeXml(configObj.title)}</title>
+    <link>${escapeXml(baseUrl)}/</link>
+    <description>${escapeXml(configObj.description)}</description>
+    <language>${escapeXml(configObj.language || "en")}</language>
+    <lastBuildDate>${nowRfc}</lastBuildDate>
+    <atom:link href="${escapeXml(baseUrl)}/rss.xml" rel="self" type="application/rss+xml" />
+${entries}
+  </channel>
+</rss>
+`;
+}
+
+function buildLlmsTxt(configObj, essays, notes, books) {
+  const baseUrl = configObj.url.replace(/\/$/, "");
+  const lines = [
+    `# ${configObj.name}`,
+    "",
+    `> ${configObj.description}`,
+    "",
+    "## Essays",
+    ...essays.map(
+      (e) =>
+        `- [${e.title}](${baseUrl}${e.rawUrl}): ${e.summary || e.excerpt}`
+    ),
+    "",
+    "## Notes",
+    ...notes.map(
+      (n) =>
+        `- [${n.title}](${baseUrl}${n.rawUrl}) (${n.status}): ${n.summary || n.excerpt}`
+    ),
+    "",
+    "## Pages",
+    `- [Bookshelf](${baseUrl}/bookshelf/): ${books.length} annotated books`,
+    `- [Now](${baseUrl}/now/): Current focus and inquiries`,
+    `- [Colophon](${baseUrl}/colophon/): Design philosophy and technical architecture`,
+    `- [RSS Feed](${baseUrl}/rss.xml)`,
+    "",
+  ];
+  return lines.join("\n");
+}
+
+function buildSitemap(configObj, urls) {
+  const baseUrl = configObj.url.replace(/\/$/, "");
+  const entries = urls
+    .map((u) => `  <url><loc>${escapeXml(`${baseUrl}${u}`)}</loc></url>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</urlset>
+`;
+}
+
+export function buildSite() {
+  const t0 = performance.now();
+  const buildDate = formatDateISO(new Date());
+
+  // 1. Clean output directory
+  fs.rmSync(DIST_DIR, { recursive: true, force: true });
+  ensureDir(DIST_DIR);
+
+  // 2. Load collections & build lookup index for [[wikilinks]]
+  const essays = loadCollection("essays", "essay");
+  const notes = loadCollection("notes", "note");
+  const allDocs = [...essays, ...notes];
+
+  const docIndex = new Map();
+  for (const doc of allDocs) {
+    docIndex.set(doc.slug, doc);
+    docIndex.set(doc.slug.toLowerCase(), doc);
+    docIndex.set(slugify(doc.title), doc);
+    docIndex.set(doc.title.toLowerCase(), doc);
+    docIndex.set(doc.url, doc);
+  }
+
+  // 3. Render Markdown for all essays & notes and accumulate link graph
+  const backlinkMap = new Map();
+  const brokenLinks = [];
+
+  for (const doc of allDocs) {
+    const rendered = renderMarkdown(doc.body, {
+      docIndex,
+      currentUrl: doc.url,
+      pagePrefix: `${doc.collection[0]}-${doc.slug}`,
+    });
+    doc.html = rendered.html;
+    doc.toc = rendered.toc;
+    doc.outboundLinks = rendered.outboundLinks;
+    doc.sidenoteCount = rendered.sidenoteCount;
+
+    if (rendered.brokenWikilinks.length) {
+      for (const b of rendered.brokenWikilinks) {
+        brokenLinks.push({ from: doc.url, target: b });
+      }
+    }
+
+    for (const targetUrl of rendered.outboundLinks) {
+      if (!backlinkMap.has(targetUrl)) backlinkMap.set(targetUrl, []);
+      backlinkMap.get(targetUrl).push({
+        url: doc.url,
+        title: doc.title,
+        collection: doc.collection === "essay" ? "Essay" : "Note",
+      });
+    }
+  }
+
+  // 4. Load standalone pages & bookshelf
+  const homePage = loadSinglePage("home.md");
+  const nowPage = loadSinglePage("now.md");
+  const colophonPage = loadSinglePage("colophon.md");
+  const bookshelfIntro = loadSinglePage("bookshelf.md");
+  const booksPath = path.join(CONTENT_DIR, "bookshelf.json");
+  const books = fs.existsSync(booksPath)
+    ? JSON.parse(fs.readFileSync(booksPath, "utf8"))
+    : [];
+
+  const homeHtml = renderMarkdown(homePage.content, { docIndex, currentUrl: "/", pagePrefix: "home" }).html;
+  const nowHtml = renderMarkdown(nowPage.content, { docIndex, currentUrl: "/now/", pagePrefix: "now" }).html;
+  const colophonHtml = renderMarkdown(colophonPage.content, { docIndex, currentUrl: "/colophon/", pagePrefix: "colophon" }).html;
+  const bookshelfIntroHtml = renderMarkdown(bookshelfIntro.content, { docIndex, currentUrl: "/bookshelf/", pagePrefix: "books" }).html;
+
+  // 5. Render static HTML pages
+  const featuredEssays = essays.filter((e) => e.featured);
+
+  writeOut(
+    "index.html",
+    renderBaseLayout({
+      config,
+      title: "",
+      description: config.description,
+      activePath: "/",
+      bodyClass: "page-home",
+      buildDate,
+      content: renderHomePage({
+        config,
+        introHtml: homeHtml,
+        featuredEssays,
+        recentEssays: essays.slice(0, 8),
+        recentNotes: notes.slice(0, 8),
+      }),
+    })
+  );
+
+  writeOut(
+    "essays/index.html",
+    renderBaseLayout({
+      config,
+      title: "Essays",
+      description: `Long-form essays by ${config.name}.`,
+      activePath: "/essays/",
+      bodyClass: "page-essays-index",
+      buildDate,
+      content: renderEssaysIndex({ essays }),
+    })
+  );
+
+  writeOut(
+    "notes/index.html",
+    renderBaseLayout({
+      config,
+      title: "Notes",
+      description: `Digital garden and working notes by ${config.name}.`,
+      activePath: "/notes/",
+      bodyClass: "page-notes-index",
+      buildDate,
+      content: renderNotesIndex({ notes }),
+    })
+  );
+
+  for (const doc of allDocs) {
+    const backlinks = backlinkMap.get(doc.url) || [];
+    writeOut(
+      `${doc.dirName}/${doc.slug}/index.html`,
+      renderBaseLayout({
+        config,
+        title: doc.title,
+        description: doc.summary || doc.excerpt,
+        activePath: `/${doc.dirName}/`,
+        bodyClass: `page-article page-${doc.collection}`,
+        buildDate,
+        rawMarkdownUrl: doc.rawUrl,
+        content: renderArticlePage({ doc, backlinks, config }),
+      })
+    );
+    // Emit raw Markdown alongside the rendered HTML
+    writeOut(`${doc.dirName}/${doc.slug}.md`, doc.rawFile);
+  }
+
+  writeOut(
+    "bookshelf/index.html",
+    renderBaseLayout({
+      config,
+      title: "Bookshelf",
+      description: `Annotated reading list by ${config.name}.`,
+      activePath: "/bookshelf/",
+      bodyClass: "page-bookshelf",
+      buildDate,
+      content: renderBookshelfPage({ introHtml: bookshelfIntroHtml, books }),
+    })
+  );
+
+  writeOut(
+    "now/index.html",
+    renderBaseLayout({
+      config,
+      title: nowPage.data.title || "Now",
+      description: nowPage.data.subtitle || "What I am focused on right now.",
+      activePath: "/now/",
+      bodyClass: "page-simple",
+      buildDate,
+      content: renderSimplePage({
+        title: nowPage.data.title || "Now",
+        subtitle: nowPage.data.subtitle || "",
+        updated: nowPage.data.updated || "",
+        html: nowHtml,
+      }),
+    })
+  );
+
+  writeOut(
+    "colophon/index.html",
+    renderBaseLayout({
+      config,
+      title: colophonPage.data.title || "Colophon",
+      description: colophonPage.data.subtitle || "Typography, architecture, and craft.",
+      activePath: "/colophon/",
+      bodyClass: "page-simple",
+      buildDate,
+      content: renderSimplePage({
+        title: colophonPage.data.title || "Colophon",
+        subtitle: colophonPage.data.subtitle || "",
+        updated: colophonPage.data.updated || "",
+        html: colophonHtml,
+      }),
+    })
+  );
+
+  writeOut(
+    "404.html",
+    renderBaseLayout({
+      config,
+      title: "Not Found",
+      description: "Page not found.",
+      activePath: "",
+      bodyClass: "page-404",
+      buildDate,
+      content: renderNotFoundPage(),
+    })
+  );
+
+  // 6. Generate previews.json (for Gwern-style hover cards)
+  const previews = {};
+  for (const doc of allDocs) {
+    previews[doc.url] = {
+      title: doc.title,
+      kind: doc.collection === "essay" ? "Essay" : "Note",
+      status: doc.status,
+      date: formatDateISO(doc.updated || doc.date),
+      excerpt: doc.summary || doc.excerpt,
+      minutes: doc.minutes,
+    };
+  }
+  writeOut("previews.json", JSON.stringify(previews, null, 2));
+
+  // 7. Generate search.json (for Command Palette)
+  const searchEntries = [
+    ...essays.map((e) => ({
+      title: e.title,
+      url: e.url,
+      kind: "Essay",
+      date: formatDateISO(e.date),
+      tags: e.tags,
+      excerpt: e.summary || e.excerpt,
+    })),
+    ...notes.map((n) => ({
+      title: n.title,
+      url: n.url,
+      kind: "Note",
+      status: n.status,
+      date: formatDateISO(n.updated || n.date),
+      tags: n.tags,
+      excerpt: n.summary || n.excerpt,
+    })),
+    ...books.map((b) => ({
+      title: `${b.title} — ${b.author}`,
+      url: "/bookshelf/",
+      kind: "Book",
+      date: b.yearRead ? String(b.yearRead) : "",
+      tags: b.shelf ? [b.shelf] : [],
+      excerpt: b.note || "",
+    })),
+  ];
+  writeOut("search.json", JSON.stringify(searchEntries));
+
+  // 8. Feeds & machine-readable index
+  const feedItems = [...allDocs].sort(
+    (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
+  );
+  writeOut("rss.xml", buildRss(config, feedItems));
+  writeOut("llms.txt", buildLlmsTxt(config, essays, notes, books));
+  writeOut(".nojekyll", "");
+  writeOut(
+    "sitemap.xml",
+    buildSitemap(config, [
+      "/",
+      "/essays/",
+      "/notes/",
+      "/bookshelf/",
+      "/now/",
+      "/colophon/",
+      ...allDocs.map((d) => d.url),
+    ])
+  );
+
+  // 9. Copy static styles, scripts, and self-hosted KaTeX CSS/fonts
+  copyDirRecursive(path.join(SRC_DIR, "styles"), path.join(DIST_DIR, "styles"));
+  copyDirRecursive(path.join(SRC_DIR, "scripts"), path.join(DIST_DIR, "scripts"));
+  copyDirRecursive(path.join(SRC_DIR, "assets"), path.join(DIST_DIR, "assets"));
+
+  const katexDist = path.join(ROOT, "node_modules", "katex", "dist");
+  if (fs.existsSync(katexDist)) {
+    const katexTarget = path.join(DIST_DIR, "assets", "katex");
+    ensureDir(katexTarget);
+    fs.copyFileSync(
+      path.join(katexDist, "katex.min.css"),
+      path.join(katexTarget, "katex.min.css")
+    );
+    copyDirRecursive(
+      path.join(katexDist, "fonts"),
+      path.join(katexTarget, "fonts")
+    );
+  }
+
+  const elapsed = Math.round(performance.now() - t0);
+  console.log(
+    `Built site in ${elapsed}ms: ${essays.length} essays, ${notes.length} notes, ${books.length} books.`
+  );
+  if (brokenLinks.length) {
+    console.warn("Broken [[wikilinks]] detected:", brokenLinks);
+  }
+  return { essays, notes, books, brokenLinks };
+}
+
+// Run when executed directly
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+  buildSite();
+}

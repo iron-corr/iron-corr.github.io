@@ -1,0 +1,19 @@
+{
+  "name": "scholarly-monograph-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimalist scholarly monograph personal website with Tufte sidenotes, digital garden backlinks, and zero client frameworks.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/verify.mjs",
+    "deploy": "node scripts/deploy-gh-pages.mjs"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.16.21",
+    "marked": "^15.0.7"
+  }
+}

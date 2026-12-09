@@ -1,0 +1,18 @@
+[
+  {
+    "title": "The Visual Display of Quantitative Information",
+    "author": "Edward R. Tufte",
+    "shelf": "Design & Craft",
+    "yearRead": 2026,
+    "favorite": true,
+    "note": "Replace with your own books in content/bookshelf.json. The definitive statement on information density, marginalia, and visual restraint."
+  },
+  {
+    "title": "Fooled by Randomness",
+    "author": "Nassim Nicholas Taleb",
+    "shelf": "Epistemology",
+    "yearRead": 2026,
+    "favorite": true,
+    "note": "Sample entry demonstrating shelf filtering and concise marginal commentary."
+  }
+]
