@@ -9,7 +9,7 @@ This site is built for longevity, quiet reading, and minimal surface area.
 ## Design & Typography
 
 - **Typefaces:** Body prose and headings are set in *Newsreader* (an optical-size editorial serif with true italics and oldstyle figures). Dates, indices, code, and keyboard hints are set in *IBM Plex Mono*.
-- **Palette:** Near-white archival paper (`#FDFDFC`) and deep slate ink (`#141619`), accented with Archival Navy (`#1F3A5F`), alongside an optional dark *Ink* mode (`#111317`).
+- **Palette:** Pure white (`#FFFFFF`) and crisp black ink (`#111111`), accented with Archival Navy (`#1F3A5F`), alongside an optional dark mode (`#101114`).
 - **Marginalia:** Footnotes render as Edward Tufte–style sidenotes in the right margin on wide viewports (`>= 1280px`) and expand inline on tap for mobile readers—without requiring JavaScript.
 
 ## Architecture

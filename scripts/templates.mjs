@@ -1,10 +1,10 @@
 import { escapeHtml } from "./markdown.mjs";
 
 const STATUS_META = {
-  seed: { glyph: "◦", label: "Seed", description: "Early fragment or working hypothesis" },
-  evolving: { glyph: "◐", label: "Evolving", description: "Actively refined note" },
-  settled: { glyph: "●", label: "Settled", description: "Mature, durable synthesis" },
-  essay: { glyph: "§", label: "Essay", description: "Long-form monograph" },
+  seed: { glyph: "◦", label: "seed", description: "Early fragment or working hypothesis" },
+  evolving: { glyph: "◐", label: "evolving", description: "Actively refined note" },
+  settled: { glyph: "●", label: "settled", description: "Mature, durable synthesis" },
+  essay: { glyph: "", label: "essay", description: "Long-form essay" },
 };
 
 export function formatDateISO(dateInput) {
@@ -29,11 +29,12 @@ export function formatDateEditorial(dateInput) {
   });
 }
 
-function renderStatusPill(status) {
+function renderStatusGlyph(status) {
   if (!status) return "";
   const key = String(status).toLowerCase();
-  const info = STATUS_META[key] || { glyph: "·", label: status, description: "" };
-  return `<span class="status-pill status-${escapeHtml(key)}" title="${escapeHtml(info.description)}"><span class="status-glyph" aria-hidden="true">${info.glyph}</span>${escapeHtml(info.label)}</span>`;
+  const info = STATUS_META[key];
+  if (!info || !info.glyph) return "";
+  return `<span class="status-glyph" title="${escapeHtml(info.label)}: ${escapeHtml(info.description)}" aria-label="${escapeHtml(info.label)}">${info.glyph}</span>`;
 }
 
 function renderHeader(config, activePath) {
@@ -49,21 +50,17 @@ function renderHeader(config, activePath) {
   return `
   <header class="site-header">
     <div class="header-inner">
-      <a href="/" class="site-brand" aria-label="${escapeHtml(config.name)} — Home">
-        <span class="brand-glyph" aria-hidden="true">${escapeHtml(config.monogram || "§")}</span>
-        <span class="brand-name">${escapeHtml(config.name)}</span>
-      </a>
+      <a href="/" class="site-brand" aria-label="${escapeHtml(config.name)} — Home">${escapeHtml(config.name)}</a>
       <nav class="site-nav" aria-label="Primary navigation">
         <div class="nav-links">${navLinks}</div>
         <div class="nav-actions">
-          <button type="button" class="icon-btn search-trigger" data-open-palette aria-label="Search site (Command K)" title="Search (⌘K)">
+          <button type="button" class="icon-btn search-trigger" data-open-palette aria-label="Search site" title="Search (⌘K or /)">
             <svg class="icon-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5"/>
               <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
-            <kbd class="kbd-hint" aria-hidden="true">⌘K</kbd>
           </button>
-          <button type="button" class="icon-btn theme-toggle" data-toggle-theme aria-label="Toggle Paper / Ink theme" title="Toggle Paper / Ink theme">
+          <button type="button" class="icon-btn theme-toggle" data-toggle-theme aria-label="Toggle light / dark theme" title="Toggle theme">
             <span class="theme-glyph" aria-hidden="true">◐</span>
           </button>
         </div>
@@ -78,7 +75,7 @@ function renderFooter(config, buildDate) {
       (s) =>
         `<a href="${escapeHtml(s.href)}"${s.href.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(s.label)}</a>`
     )
-    .join('<span class="sep" aria-hidden="true">·</span>');
+    .join('<span class="sep" aria-hidden="true">/</span>');
 
   return `
   <footer class="site-footer">
@@ -86,9 +83,9 @@ function renderFooter(config, buildDate) {
       <div class="footer-row">
         <div class="footer-links">
           <a href="/colophon/">Colophon</a>
-          <span class="sep" aria-hidden="true">·</span>
+          <span class="sep" aria-hidden="true">/</span>
           <a href="/rss.xml">RSS</a>
-          <span class="sep" aria-hidden="true">·</span>
+          <span class="sep" aria-hidden="true">/</span>
           <a href="/llms.txt">llms.txt</a>
         </div>
         <div class="footer-links">${socials}</div>
@@ -96,7 +93,7 @@ function renderFooter(config, buildDate) {
       <div class="footer-meta">
         <span>© ${new Date().getUTCFullYear()} ${escapeHtml(config.name)}</span>
         <span class="sep" aria-hidden="true">·</span>
-        <span>Typeset in Newsreader &amp; IBM Plex Mono · Built ${buildDate}</span>
+        <span>Updated ${buildDate}</span>
       </div>
     </div>
   </footer>`;
@@ -111,7 +108,7 @@ function renderCommandPalette() {
           <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.5"/>
           <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
-        <input type="search" id="palette-input" class="palette-input" placeholder="Search essays, notes, books, or commands…" autocomplete="off" spellcheck="false" />
+        <input type="search" id="palette-input" class="palette-input" placeholder="Search essays, notes, projects, books…" autocomplete="off" spellcheck="false" />
         <button type="button" class="palette-close" data-close-palette aria-label="Close search">Esc</button>
       </div>
       <ul class="palette-results" id="palette-results" role="listbox"></ul>
@@ -136,16 +133,12 @@ export function renderNewsletterBlock(config) {
          <input id="nl-email" name="email" type="email" required placeholder="${escapeHtml(nl.placeholder)}" autocomplete="email" />
          <button type="submit">${escapeHtml(nl.buttonLabel)}</button>
        </form>`
-    : `<div class="newsletter-pending">
-         <span class="mono-note">Substack integration ready — configure <code>newsletter.substackUrl</code> in <code>site.config.js</code>, or subscribe via <a href="/rss.xml">RSS</a>.</span>
-       </div>`;
+    : `<p class="newsletter-pending">Subscribe via <a href="/rss.xml">RSS</a> — email delivery via Substack can be connected anytime in <code>site.config.js</code>.</p>`;
 
   return `
-  <section class="newsletter-box" aria-labelledby="newsletter-heading">
-    <div class="newsletter-copy">
-      <h2 id="newsletter-heading" class="section-label">${escapeHtml(nl.heading)}</h2>
-      <p>${escapeHtml(nl.description)}</p>
-    </div>
+  <section class="newsletter-strip" aria-labelledby="newsletter-heading">
+    <h2 id="newsletter-heading" class="section-heading">${escapeHtml(nl.heading)}</h2>
+    ${hasSubstack ? `<p class="newsletter-desc">${escapeHtml(nl.description)}</p>` : ""}
     ${formHtml}
   </section>`;
 }
@@ -177,7 +170,7 @@ export function renderBaseLayout({
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/katex/katex.min.css" />
   <link rel="stylesheet" href="/styles/tokens.css" />
   <link rel="stylesheet" href="/styles/main.css" />
@@ -207,18 +200,22 @@ export function renderBaseLayout({
 </html>`;
 }
 
-export function renderHomePage({ config, introHtml, featuredEssays, recentEssays, recentNotes }) {
+export function renderHomePage({
+  config,
+  introHtml,
+  featuredEssays,
+  recentEssays,
+  recentNotes,
+  projects = [],
+}) {
   const startHereHtml = featuredEssays.length
-    ? `<section class="home-section start-here" aria-labelledby="start-here-heading">
-        <div class="section-head">
-          <h2 id="start-here-heading" class="section-label">Start Here</h2>
-        </div>
-        <ul class="featured-list">
+    ? `<section class="home-section" aria-labelledby="start-here-heading">
+        <h2 id="start-here-heading" class="section-heading">Selected</h2>
+        <ul class="plain-list">
           ${featuredEssays
             .map(
-              (e) => `<li class="featured-item">
-                <a href="${e.url}" class="featured-title internal-link" data-preview="${e.url}">${escapeHtml(e.title)}</a>
-                ${e.summary ? `<p class="featured-summary">${escapeHtml(e.summary)}</p>` : ""}
+              (e) => `<li class="selected-item">
+                <a href="${e.url}" class="internal-link" data-preview="${e.url}">${escapeHtml(e.title)}</a>${e.summary ? `<span class="inline-desc"> — ${escapeHtml(e.summary)}</span>` : ""}
               </li>`
             )
             .join("")}
@@ -229,9 +226,8 @@ export function renderHomePage({ config, introHtml, featuredEssays, recentEssays
   const essaysLedger = recentEssays
     .map(
       (e) => `<li class="ledger-row">
-        <a href="${e.url}" class="ledger-title internal-link" data-preview="${e.url}">${escapeHtml(e.title)}</a>
-        <span class="ledger-dots" aria-hidden="true"></span>
         <time class="ledger-date" datetime="${formatDateISO(e.date)}">${formatDateISO(e.date)}</time>
+        <a href="${e.url}" class="ledger-title internal-link" data-preview="${e.url}">${escapeHtml(e.title)}</a>
       </li>`
     )
     .join("");
@@ -239,15 +235,36 @@ export function renderHomePage({ config, introHtml, featuredEssays, recentEssays
   const notesLedger = recentNotes
     .map(
       (n) => `<li class="ledger-row">
-        <span class="ledger-title-group">
-          ${renderStatusPill(n.status)}
-          <a href="${n.url}" class="ledger-title internal-link" data-preview="${n.url}">${escapeHtml(n.title)}</a>
-        </span>
-        <span class="ledger-dots" aria-hidden="true"></span>
         <time class="ledger-date" datetime="${formatDateISO(n.updated || n.date)}">${formatDateISO(n.updated || n.date)}</time>
+        <span class="ledger-title-wrap">
+          <a href="${n.url}" class="ledger-title internal-link" data-preview="${n.url}">${escapeHtml(n.title)}</a>
+          ${renderStatusGlyph(n.status)}
+        </span>
       </li>`
     )
     .join("");
+
+  const projectsHtml = projects.length
+    ? `<section class="home-section" aria-labelledby="projects-heading">
+        <div class="section-head">
+          <h2 id="projects-heading" class="section-heading">Projects</h2>
+          <a href="/projects/" class="section-more">All</a>
+        </div>
+        <ul class="plain-list">
+          ${projects
+            .slice(0, 5)
+            .map((p) => {
+              const titleHtml = p.url
+                ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>`
+                : `<strong>${escapeHtml(p.name)}</strong>`;
+              return `<li class="project-home-item">
+                ${titleHtml}${p.description ? `<span class="inline-desc"> — ${escapeHtml(p.description)}</span>` : ""}
+              </li>`;
+            })
+            .join("")}
+        </ul>
+      </section>`
+    : "";
 
   return `
   <div class="page-column">
@@ -259,19 +276,21 @@ export function renderHomePage({ config, introHtml, featuredEssays, recentEssays
 
     <section class="home-section" aria-labelledby="essays-heading">
       <div class="section-head">
-        <h2 id="essays-heading" class="section-label">Essays</h2>
-        <a href="/essays/" class="section-more">All essays →</a>
+        <h2 id="essays-heading" class="section-heading">Essays</h2>
+        <a href="/essays/" class="section-more">All</a>
       </div>
       <ul class="ledger-list">${essaysLedger}</ul>
     </section>
 
     <section class="home-section" aria-labelledby="notes-heading">
       <div class="section-head">
-        <h2 id="notes-heading" class="section-label">Digital Garden · Notes</h2>
-        <a href="/notes/" class="section-more">All notes →</a>
+        <h2 id="notes-heading" class="section-heading">Notes</h2>
+        <a href="/notes/" class="section-more">All</a>
       </div>
       <ul class="ledger-list">${notesLedger}</ul>
     </section>
+
+    ${projectsHtml}
 
     ${renderNewsletterBlock(config)}
   </div>`;
@@ -282,17 +301,12 @@ export function renderEssaysIndex({ essays }) {
     .map(
       (e) => `<article class="index-entry">
         <div class="index-entry-head">
+          <time class="index-entry-date" datetime="${formatDateISO(e.date)}">${formatDateISO(e.date)}</time>
           <h2 class="index-entry-title">
             <a href="${e.url}" class="internal-link" data-preview="${e.url}">${escapeHtml(e.title)}</a>
           </h2>
-          <time class="index-entry-date" datetime="${formatDateISO(e.date)}">${formatDateISO(e.date)}</time>
         </div>
         ${e.summary ? `<p class="index-entry-summary">${escapeHtml(e.summary)}</p>` : ""}
-        <div class="index-entry-meta">
-          <span>${e.minutes} min read</span>
-          ${e.certainty ? `<span class="sep">·</span><span>Certainty: ${escapeHtml(e.certainty)}</span>` : ""}
-          ${e.tags?.length ? `<span class="sep">·</span><span>${e.tags.map((t) => `#${escapeHtml(t)}`).join(" ")}</span>` : ""}
-        </div>
       </article>`
     )
     .join("");
@@ -301,7 +315,7 @@ export function renderEssaysIndex({ essays }) {
   <div class="page-column">
     <header class="page-header">
       <h1>Essays</h1>
-      <p class="page-lede">Long-form monographs and structured investigations. Sidenotes appear in the margin on wide displays and expand inline on mobile.</p>
+      <p class="page-lede">Long-form writing and structured investigations.</p>
     </header>
     <div class="index-list">${rows}</div>
   </div>`;
@@ -313,13 +327,11 @@ export function renderNotesIndex({ notes }) {
   const items = notes
     .map(
       (n) => `<li class="note-row" data-status="${escapeHtml((n.status || "seed").toLowerCase())}" data-tags="${escapeHtml((n.tags || []).join(","))}">
+        <time class="ledger-date" datetime="${formatDateISO(n.updated || n.date)}">${formatDateISO(n.updated || n.date)}</time>
         <div class="note-row-main">
-          ${renderStatusPill(n.status || "seed")}
           <a href="${n.url}" class="note-row-title internal-link" data-preview="${n.url}">${escapeHtml(n.title)}</a>
-        </div>
-        <div class="note-row-meta">
+          ${renderStatusGlyph(n.status || "seed")}
           ${n.tags?.length ? `<span class="note-tags">${n.tags.map((t) => `#${escapeHtml(t)}`).join(" ")}</span>` : ""}
-          <time datetime="${formatDateISO(n.updated || n.date)}">${formatDateISO(n.updated || n.date)}</time>
         </div>
       </li>`
     )
@@ -329,27 +341,53 @@ export function renderNotesIndex({ notes }) {
   <div class="page-column">
     <header class="page-header">
       <h1>Notes</h1>
-      <p class="page-lede">A working digital garden of interlinked fragments, heuristics, and evolving ideas. Maturity progresses from <span class="mono-inline">◦ Seed</span> to <span class="mono-inline">◐ Evolving</span> to <span class="mono-inline">● Settled</span>.</p>
+      <p class="page-lede">Working notes and interlinked fragments. Maturity: <span class="mono-quiet">◦ seed</span>, <span class="mono-quiet">◐ evolving</span>, <span class="mono-quiet">● settled</span>.</p>
     </header>
 
     <div class="filter-bar" role="toolbar" aria-label="Filter notes by maturity">
-      <button type="button" class="filter-pill is-active" data-filter-status="all">All (${notes.length})</button>
-      <button type="button" class="filter-pill" data-filter-status="seed">◦ Seed</button>
-      <button type="button" class="filter-pill" data-filter-status="evolving">◐ Evolving</button>
-      <button type="button" class="filter-pill" data-filter-status="settled">● Settled</button>
+      <button type="button" class="filter-link is-active" data-filter-status="all">All (${notes.length})</button>
+      <button type="button" class="filter-link" data-filter-status="seed">◦ Seed</button>
+      <button type="button" class="filter-link" data-filter-status="evolving">◐ Evolving</button>
+      <button type="button" class="filter-link" data-filter-status="settled">● Settled</button>
     </div>
 
     ${
       allTags.length
         ? `<div class="tag-bar" role="toolbar" aria-label="Filter notes by topic">
-            <button type="button" class="tag-pill is-active" data-filter-tag="all">All topics</button>
-            ${allTags.map((t) => `<button type="button" class="tag-pill" data-filter-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}
+            <button type="button" class="filter-link is-active" data-filter-tag="all">All topics</button>
+            ${allTags.map((t) => `<button type="button" class="filter-link" data-filter-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}
           </div>`
         : ""
     }
 
     <ul class="notes-list" id="notes-list">${items}</ul>
-    <p class="empty-filter-msg" id="notes-empty" hidden>No notes match this filter combination.</p>
+    <p class="empty-filter-msg" id="notes-empty" hidden>No notes match this filter.</p>
+  </div>`;
+}
+
+export function renderProjectsPage({ introHtml, projects }) {
+  const items = projects
+    .map((p) => {
+      const titleHtml = p.url
+        ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>`
+        : escapeHtml(p.name);
+      return `<article class="project-entry">
+        <div class="project-head">
+          <h2 class="project-title">${titleHtml}</h2>
+          <span class="project-meta">${p.year ? escapeHtml(String(p.year)) : ""}${p.status ? ` · ${escapeHtml(p.status)}` : ""}</span>
+        </div>
+        ${p.description ? `<p class="project-desc">${escapeHtml(p.description)}</p>` : ""}
+      </article>`;
+    })
+    .join("");
+
+  return `
+  <div class="page-column">
+    <header class="page-header">
+      <h1>Projects</h1>
+      <div class="page-lede prose">${introHtml}</div>
+    </header>
+    <div class="projects-list">${items}</div>
   </div>`;
 }
 
@@ -368,7 +406,7 @@ function renderBacklinks(backlinks) {
   if (!backlinks || backlinks.length === 0) return "";
   return `
   <section class="backlinks-section" aria-labelledby="backlinks-heading">
-    <h2 id="backlinks-heading" class="section-label">Linked From</h2>
+    <h2 id="backlinks-heading" class="section-heading">Linked From</h2>
     <ul class="backlinks-list">
       ${backlinks
         .map(
@@ -387,16 +425,16 @@ export function renderArticlePage({ doc, backlinks, config }) {
   const hasToc = doc.toc && doc.toc.length >= 2;
   const metaParts = [];
 
-  if (doc.date) metaParts.push(`<span>Published <time datetime="${formatDateISO(doc.date)}">${formatDateEditorial(doc.date)}</time></span>`);
+  if (doc.date) metaParts.push(`<time datetime="${formatDateISO(doc.date)}">${formatDateEditorial(doc.date)}</time>`);
   if (doc.updated && formatDateISO(doc.updated) !== formatDateISO(doc.date)) {
-    metaParts.push(`<span>Updated <time datetime="${formatDateISO(doc.updated)}">${formatDateEditorial(doc.updated)}</time></span>`);
+    metaParts.push(`Updated <time datetime="${formatDateISO(doc.updated)}">${formatDateEditorial(doc.updated)}</time>`);
   }
-  metaParts.push(`<span>${doc.minutes} min read · ${doc.words.toLocaleString("en-US")} words</span>`);
-  if (doc.certainty) metaParts.push(`<span>Certainty: ${escapeHtml(doc.certainty)}</span>`);
-
-  const tagsHtml = doc.tags?.length
-    ? `<div class="article-tags">${doc.tags.map((t) => `<span class="meta-tag">#${escapeHtml(t)}</span>`).join("")}</div>`
-    : "";
+  metaParts.push(`${doc.minutes} min`);
+  if (!isEssay && doc.status) {
+    const info = STATUS_META[String(doc.status).toLowerCase()];
+    metaParts.push(`${info?.glyph ? `${info.glyph} ` : ""}${escapeHtml(doc.status)}`);
+  }
+  if (doc.certainty) metaParts.push(`certainty: ${escapeHtml(doc.certainty)}`);
 
   const desktopToc = hasToc
     ? `<aside class="toc-rail" aria-label="Table of contents">
@@ -419,32 +457,23 @@ export function renderArticlePage({ doc, backlinks, config }) {
     ${desktopToc}
     <article class="monograph-article">
       <header class="article-header">
-        <div class="article-kicker">
-          <a href="${isEssay ? "/essays/" : "/notes/"}" class="kicker-back">← ${isEssay ? "Essays" : "Notes"}</a>
-          ${renderStatusPill(doc.status || (isEssay ? "essay" : "seed"))}
-        </div>
         <h1 class="article-title">${escapeHtml(doc.title)}</h1>
         ${doc.subtitle ? `<p class="article-subtitle">${escapeHtml(doc.subtitle)}</p>` : ""}
-        <div class="article-meta">
-          ${metaParts.join('<span class="sep" aria-hidden="true">·</span>')}
-        </div>
-        <div class="article-tools">
-          ${tagsHtml}
-          <div class="article-raw-actions">
+        <div class="article-meta-line">
+          <span class="article-meta">${metaParts.join('<span class="sep" aria-hidden="true">·</span>')}</span>
+          <span class="article-raw-actions">
             <button type="button" class="text-btn" data-copy-markdown="${escapeHtml(doc.rawUrl)}">Copy .md</button>
-            <span class="sep" aria-hidden="true">·</span>
+            <span class="sep" aria-hidden="true">/</span>
             <a href="${escapeHtml(doc.rawUrl)}" class="text-link">Raw</a>
-          </div>
+          </span>
         </div>
       </header>
 
       ${mobileToc}
 
-      <div class="prose${isEssay && doc.dropcap !== false ? " has-dropcap" : ""}">
+      <div class="prose">
         ${doc.html}
       </div>
-
-      <hr class="ornament-rule" aria-hidden="true" />
 
       ${renderBacklinks(backlinks)}
       ${isEssay ? renderNewsletterBlock(config) : ""}
@@ -460,13 +489,10 @@ export function renderBookshelfPage({ introHtml, books }) {
       (b) => `<article class="book-entry" data-shelf="${escapeHtml(b.shelf || "General")}">
         <div class="book-head">
           <div class="book-title-wrap">
-            <h2 class="book-title">${b.favorite ? '<span class="book-fav" title="Essential reading" aria-label="Essential">★ </span>' : ""}${escapeHtml(b.title)}</h2>
-            <span class="book-author">by ${escapeHtml(b.author)}</span>
+            <h2 class="book-title">${b.favorite ? '<span class="book-fav" title="Essential reading" aria-label="Essential">* </span>' : ""}${escapeHtml(b.title)}</h2>
+            <span class="book-author">— ${escapeHtml(b.author)}</span>
           </div>
-          <div class="book-meta">
-            ${b.shelf ? `<span class="book-shelf-tag">${escapeHtml(b.shelf)}</span>` : ""}
-            ${b.yearRead ? `<span class="book-year">${escapeHtml(String(b.yearRead))}</span>` : ""}
-          </div>
+          <span class="book-meta">${b.shelf ? escapeHtml(b.shelf) : ""}${b.yearRead ? ` · ${escapeHtml(String(b.yearRead))}` : ""}</span>
         </div>
         ${b.note ? `<p class="book-note">${escapeHtml(b.note)}</p>` : ""}
       </article>`
@@ -483,8 +509,8 @@ export function renderBookshelfPage({ introHtml, books }) {
     ${
       shelves.length > 1
         ? `<div class="filter-bar" role="toolbar" aria-label="Filter books by shelf">
-            <button type="button" class="filter-pill is-active" data-filter-shelf="all">All (${books.length})</button>
-            ${shelves.map((s) => `<button type="button" class="filter-pill" data-filter-shelf="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}
+            <button type="button" class="filter-link is-active" data-filter-shelf="all">All (${books.length})</button>
+            ${shelves.map((s) => `<button type="button" class="filter-link" data-filter-shelf="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}
           </div>`
         : ""
     }
@@ -499,7 +525,7 @@ export function renderSimplePage({ title, subtitle, updated, html }) {
     <header class="page-header">
       <h1>${escapeHtml(title)}</h1>
       ${subtitle ? `<p class="page-lede">${escapeHtml(subtitle)}</p>` : ""}
-      ${updated ? `<p class="page-updated">Last updated <time datetime="${formatDateISO(updated)}">${formatDateEditorial(updated)}</time></p>` : ""}
+      ${updated ? `<p class="page-updated">Updated <time datetime="${formatDateISO(updated)}">${formatDateEditorial(updated)}</time></p>` : ""}
     </header>
     <div class="prose">
       ${html}
@@ -510,8 +536,8 @@ export function renderSimplePage({ title, subtitle, updated, html }) {
 export function renderNotFoundPage() {
   return `
   <div class="page-column not-found">
-    <p class="mono-kicker">404 · Not Found</p>
-    <h1>This page is not in the archive.</h1>
-    <p class="page-lede">Return to the <a href="/">index</a>, browse <a href="/essays/">essays</a>, or press <kbd>⌘K</kbd> to search.</p>
+    <p class="mono-kicker">404</p>
+    <h1>Page not found.</h1>
+    <p class="page-lede">Return to the <a href="/">index</a>, browse <a href="/essays/">essays</a>, or press <kbd>/</kbd> to search.</p>
   </div>`;
 }

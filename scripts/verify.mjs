@@ -12,13 +12,14 @@ function readDist(rel) {
 }
 
 console.log("Running build & verification suite…");
-const { essays, notes, books, brokenLinks } = buildSite();
+const { essays, notes, projects, books, brokenLinks } = buildSite();
 
 // 1. Core routes & feeds exist
 const requiredFiles = [
   "index.html",
   "essays/index.html",
   "notes/index.html",
+  "projects/index.html",
   "bookshelf/index.html",
   "now/index.html",
   "colophon/index.html",
@@ -70,7 +71,7 @@ const previews = JSON.parse(readDist("previews.json"));
 assert.equal(Object.keys(previews).length, essays.length + notes.length);
 
 const search = JSON.parse(readDist("search.json"));
-assert.equal(search.length, essays.length + notes.length + books.length);
+assert.equal(search.length, essays.length + notes.length + projects.length + books.length);
 
 const rss = readDist("rss.xml");
 assert.ok(rss.startsWith('<?xml version="1.0"'), "Invalid RSS XML header");

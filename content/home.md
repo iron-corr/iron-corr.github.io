@@ -1,5 +1,6 @@
 # Your Name
 
-Replace this short opening manifesto in `content/home.md`. Two or three crisp paragraphs work best: state who you are, what questions occupy your mind, and what a reader will find across your essays and working notes.
+Replace this short opening bio in `content/home.md`. Two or three direct paragraphs work best: state who you are, what you work on, and what questions occupy your mind.
 
-This site is organized as a permanent personal monograph—long-form [essays](/essays/), interlinked [[evergreen-notes|working notes]], an annotated [bookshelf](/bookshelf/), and a current [/now](/now/) log.
+This site holds long-form [essays](/essays/), interlinked [[evergreen-notes|notes]], [projects](/projects/), an annotated [bookshelf](/bookshelf/), and a [/now](/now/) log.
+

@@ -15,6 +15,7 @@ import {
   renderHomePage,
   renderEssaysIndex,
   renderNotesIndex,
+  renderProjectsPage,
   renderArticlePage,
   renderBookshelfPage,
   renderSimplePage,
@@ -152,7 +153,7 @@ ${entries}
 `;
 }
 
-function buildLlmsTxt(configObj, essays, notes, books) {
+function buildLlmsTxt(configObj, essays, notes, projects, books) {
   const baseUrl = configObj.url.replace(/\/$/, "");
   const lines = [
     `# ${configObj.name}`,
@@ -171,7 +172,14 @@ function buildLlmsTxt(configObj, essays, notes, books) {
         `- [${n.title}](${baseUrl}${n.rawUrl}) (${n.status}): ${n.summary || n.excerpt}`
     ),
     "",
+    "## Projects",
+    ...projects.map(
+      (p) =>
+        `- ${p.url ? `[${p.name}](${p.url})` : p.name}: ${p.description || ""}`
+    ),
+    "",
     "## Pages",
+    `- [Projects](${baseUrl}/projects/): ${projects.length} listed projects`,
     `- [Bookshelf](${baseUrl}/bookshelf/): ${books.length} annotated books`,
     `- [Now](${baseUrl}/now/): Current focus and inquiries`,
     `- [Colophon](${baseUrl}/colophon/): Design philosophy and technical architecture`,
@@ -246,10 +254,15 @@ export function buildSite() {
     }
   }
 
-  // 4. Load standalone pages & bookshelf
+  // 4. Load standalone pages, projects & bookshelf
   const homePage = loadSinglePage("home.md");
   const nowPage = loadSinglePage("now.md");
   const colophonPage = loadSinglePage("colophon.md");
+  const projectsIntro = loadSinglePage("projects.md");
+  const projectsPath = path.join(CONTENT_DIR, "projects.json");
+  const projects = fs.existsSync(projectsPath)
+    ? JSON.parse(fs.readFileSync(projectsPath, "utf8"))
+    : [];
   const bookshelfIntro = loadSinglePage("bookshelf.md");
   const booksPath = path.join(CONTENT_DIR, "bookshelf.json");
   const books = fs.existsSync(booksPath)
@@ -259,6 +272,7 @@ export function buildSite() {
   const homeHtml = renderMarkdown(homePage.content, { docIndex, currentUrl: "/", pagePrefix: "home" }).html;
   const nowHtml = renderMarkdown(nowPage.content, { docIndex, currentUrl: "/now/", pagePrefix: "now" }).html;
   const colophonHtml = renderMarkdown(colophonPage.content, { docIndex, currentUrl: "/colophon/", pagePrefix: "colophon" }).html;
+  const projectsIntroHtml = renderMarkdown(projectsIntro.content, { docIndex, currentUrl: "/projects/", pagePrefix: "projects" }).html;
   const bookshelfIntroHtml = renderMarkdown(bookshelfIntro.content, { docIndex, currentUrl: "/bookshelf/", pagePrefix: "books" }).html;
 
   // 5. Render static HTML pages
@@ -279,6 +293,7 @@ export function buildSite() {
         featuredEssays,
         recentEssays: essays.slice(0, 8),
         recentNotes: notes.slice(0, 8),
+        projects,
       }),
     })
   );
@@ -327,6 +342,19 @@ export function buildSite() {
     // Emit raw Markdown alongside the rendered HTML
     writeOut(`${doc.dirName}/${doc.slug}.md`, doc.rawFile);
   }
+
+  writeOut(
+    "projects/index.html",
+    renderBaseLayout({
+      config,
+      title: "Projects",
+      description: `Selected projects by ${config.name}.`,
+      activePath: "/projects/",
+      bodyClass: "page-projects",
+      buildDate,
+      content: renderProjectsPage({ introHtml: projectsIntroHtml, projects }),
+    })
+  );
 
   writeOut(
     "bookshelf/index.html",
@@ -423,6 +451,14 @@ export function buildSite() {
       tags: n.tags,
       excerpt: n.summary || n.excerpt,
     })),
+    ...projects.map((p) => ({
+      title: p.name,
+      url: p.url || "/projects/",
+      kind: "Project",
+      date: p.year ? String(p.year) : "",
+      tags: p.status ? [p.status] : [],
+      excerpt: p.description || "",
+    })),
     ...books.map((b) => ({
       title: `${b.title} — ${b.author}`,
       url: "/bookshelf/",
@@ -439,7 +475,7 @@ export function buildSite() {
     (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
   );
   writeOut("rss.xml", buildRss(config, feedItems));
-  writeOut("llms.txt", buildLlmsTxt(config, essays, notes, books));
+  writeOut("llms.txt", buildLlmsTxt(config, essays, notes, projects, books));
   writeOut(".nojekyll", "");
   writeOut(
     "sitemap.xml",
@@ -447,6 +483,7 @@ export function buildSite() {
       "/",
       "/essays/",
       "/notes/",
+      "/projects/",
       "/bookshelf/",
       "/now/",
       "/colophon/",
@@ -475,12 +512,12 @@ export function buildSite() {
 
   const elapsed = Math.round(performance.now() - t0);
   console.log(
-    `Built site in ${elapsed}ms: ${essays.length} essays, ${notes.length} notes, ${books.length} books.`
+    `Built site in ${elapsed}ms: ${essays.length} essays, ${notes.length} notes, ${projects.length} projects, ${books.length} books.`
   );
   if (brokenLinks.length) {
     console.warn("Broken [[wikilinks]] detected:", brokenLinks);
   }
-  return { essays, notes, books, brokenLinks };
+  return { essays, notes, projects, books, brokenLinks };
 }
 
 // Run when executed directly

@@ -1,82 +1,78 @@
 /* ==========================================================================
-   Design Tokens — Scholarly Monograph (Paper & Ink)
+   Design Tokens — Austere Classic Serif on Pure White
    Accent: Archival Navy (#1F3A5F)
    ========================================================================== */
 
 :root,
 [data-theme="paper"] {
-  --bg: #FDFDFC;
-  --bg-elevated: #F6F7F9;
-  --bg-code: #F7F8FA;
-  --border: #E5E7EB;
-  --border-strong: #CBD0D8;
+  --bg: #FFFFFF;
+  --bg-subtle: #F7F8FA;
+  --border: #E8EAEE;
+  --border-strong: #CDD2DA;
 
-  --ink: #141619;
-  --ink-secondary: #4E5560;
-  --ink-muted: #7B8390;
+  --ink: #111111;
+  --ink-secondary: #4D5259;
+  --ink-muted: #767C85;
 
-  /* Archival Navy accent */
+  /* Archival Navy */
   --accent: #1F3A5F;
-  --accent-hover: #142845;
-  --accent-soft: rgba(31, 58, 95, 0.08);
-  --link-underline: rgba(31, 58, 95, 0.34);
+  --accent-hover: #0E2340;
+  --accent-soft: rgba(31, 58, 95, 0.07);
+  --link-underline: rgba(31, 58, 95, 0.32);
 
-  /* Editorial code syntax (cool archival ink, zero red cast) */
-  --syn-comment: #7B8390;
+  /* Quiet archival syntax highlighting */
+  --syn-comment: #767C85;
   --syn-keyword: #1F3A5F;
-  --syn-string: #265947;
-  --syn-number: #4A5A78;
-  --syn-title: #2B4C7E;
-  --syn-attr: #524B75;
+  --syn-string: #255644;
+  --syn-number: #455875;
+  --syn-title: #1F3A5F;
+  --syn-attr: #4C486E;
 
-  --shadow-popover: 0 12px 32px rgba(20, 22, 25, 0.08), 0 2px 6px rgba(20, 22, 25, 0.04);
-  --shadow-modal: 0 24px 64px rgba(20, 22, 25, 0.2);
+  --shadow-popover: 0 8px 24px rgba(17, 17, 17, 0.08);
+  --shadow-modal: 0 20px 56px rgba(17, 17, 17, 0.18);
   color-scheme: light;
 }
 
 [data-theme="ink"] {
-  --bg: #111317;
-  --bg-elevated: #191C22;
-  --bg-code: #16191F;
-  --border: #272B33;
-  --border-strong: #39404D;
+  --bg: #101114;
+  --bg-subtle: #17191E;
+  --border: #252830;
+  --border-strong: #393E4A;
 
-  --ink: #ECEEF2;
-  --ink-secondary: #9CA3AF;
-  --ink-muted: #6E7685;
+  --ink: #E8E9EC;
+  --ink-secondary: #A0A5B0;
+  --ink-muted: #737985;
 
-  /* Luminous archival slate-blue on charcoal */
-  --accent: #7FA7D8;
-  --accent-hover: #A0C0E8;
-  --accent-soft: rgba(127, 167, 216, 0.14);
-  --link-underline: rgba(127, 167, 216, 0.42);
+  --accent: #82AAD9;
+  --accent-hover: #A6C6EA;
+  --accent-soft: rgba(130, 170, 217, 0.12);
+  --link-underline: rgba(130, 170, 217, 0.38);
 
-  --syn-comment: #6E7685;
-  --syn-keyword: #7FA7D8;
-  --syn-string: #7FB8A0;
-  --syn-number: #A6B8D6;
+  --syn-comment: #737985;
+  --syn-keyword: #82AAD9;
+  --syn-string: #7EB89F;
+  --syn-number: #A9BAD4;
   --syn-title: #9BC0EA;
   --syn-attr: #B4A8D9;
 
-  --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.65);
+  --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
 :root {
-  --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Fluid scholarly scale */
-  --text-body: clamp(1.0625rem, 1.02rem + 0.2vw, 1.15625rem);
-  --text-sm: 0.9rem;
-  --text-xs: 0.78rem;
-  --text-h1: clamp(1.85rem, 1.45rem + 1.6vw, 2.55rem);
-  --text-h2: clamp(1.35rem, 1.18rem + 0.65vw, 1.65rem);
-  --text-h3: clamp(1.12rem, 1.04rem + 0.3vw, 1.25rem);
+  --text-body: clamp(1.0625rem, 1.03rem + 0.16vw, 1.125rem);
+  --text-sm: 0.92rem;
+  --text-xs: 0.8rem;
+  --text-h1: clamp(1.65rem, 1.4rem + 1vw, 2.05rem);
+  --text-h2: clamp(1.25rem, 1.14rem + 0.45vw, 1.42rem);
+  --text-h3: clamp(1.08rem, 1.02rem + 0.25vw, 1.18rem);
 
-  --measure: 62ch;
+  --measure: 64ch;
   --gutter: clamp(1.15rem, 4vw, 2rem);
-  --radius-sm: 3px;
-  --radius-md: 6px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
 }

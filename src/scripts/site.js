@@ -207,6 +207,7 @@
       { title: "Home", kind: "Page", url: "/" },
       { title: "Essays", kind: "Page", url: "/essays/" },
       { title: "Notes", kind: "Page", url: "/notes/" },
+      { title: "Projects", kind: "Page", url: "/projects/" },
       { title: "Bookshelf", kind: "Page", url: "/bookshelf/" },
       { title: "Now", kind: "Page", url: "/now/" },
       { title: "Colophon", kind: "Page", url: "/colophon/" },

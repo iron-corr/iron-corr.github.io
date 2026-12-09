@@ -4,7 +4,7 @@
  */
 export default {
   name: "Your Name",
-  monogram: "§",
+  monogram: "",
   title: "Your Name — Essays & Notes",
   description: "Essays, working notes, and an annotated bookshelf.",
   url: "https://iron-corr.github.io",
@@ -17,6 +17,7 @@ export default {
   nav: [
     { label: "Essays", href: "/essays/" },
     { label: "Notes", href: "/notes/" },
+    { label: "Projects", href: "/projects/" },
     { label: "Bookshelf", href: "/bookshelf/" },
     { label: "Now", href: "/now/" },
   ],
