@@ -298,7 +298,28 @@ input:focus-visible {
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.015em;
-  margin: 0 0 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.home-manifesto .prose-figure {
+  margin: 0 0 1.45rem;
+}
+
+.home-manifesto .prose-figure img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 42%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.home-manifesto .prose-figure figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  text-align: right;
+  font-style: italic;
+  color: var(--ink-muted);
 }
 
 .home-subscribe {
