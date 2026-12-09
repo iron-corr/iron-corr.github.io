@@ -14,7 +14,7 @@ This site is built for longevity, quiet reading, and minimal surface area.
 
 ## Architecture
 
-- **Zero frontend frameworks:** Plain Markdown files in `content/` compile via a small, self-contained Node.js build script (`scripts/build.mjs`) directly into semantic HTML5, modular vanilla CSS, and a single progressive-enhancement script (~6 KB).
+- **Zero frontend frameworks & zero third-party requests:** Plain Markdown files in `content/` compile via a small, self-contained Node.js build script (`scripts/build.mjs`) directly into semantic HTML5, modular vanilla CSS, self-hosted `.woff2` fonts, self-hosted KaTeX assets, and a single progressive-enhancement script.
 - **Machine-readable outputs:** Every essay and note is also served as raw Markdown (`.md`), indexed in `/llms.txt`, and syndicated via `/rss.xml`.
 
 ## Keyboard Shortcuts

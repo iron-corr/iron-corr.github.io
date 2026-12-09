@@ -18,6 +18,7 @@
   --accent: #1F3A5F;
   --accent-hover: #0E2340;
   --accent-soft: rgba(31, 58, 95, 0.07);
+  --link-color: #1F3A5F;
   --link-underline: rgba(31, 58, 95, 0.32);
 
   /* Quiet archival syntax highlighting */
@@ -39,14 +40,15 @@
   --border: #252830;
   --border-strong: #393E4A;
 
-  --ink: #E8E9EC;
-  --ink-secondary: #A0A5B0;
+  --ink: #DFDFE2;
+  --ink-secondary: #9EA3AD;
   --ink-muted: #737985;
 
   --accent: #82AAD9;
   --accent-hover: #A6C6EA;
   --accent-soft: rgba(130, 170, 217, 0.12);
-  --link-underline: rgba(130, 170, 217, 0.38);
+  --link-color: #E6E8ED;
+  --link-underline: rgba(130, 170, 217, 0.55);
 
   --syn-comment: #737985;
   --syn-keyword: #82AAD9;

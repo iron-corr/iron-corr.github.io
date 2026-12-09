@@ -1,10 +1,11 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { buildSite } from "./build.mjs";
+import { execFileSync } from "node:child_process";
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, "dist");
+const BUILD_SCRIPT = path.join(ROOT, "scripts", "build.mjs");
 const PORT = Number(process.env.PORT || 4173);
 
 const MIME = {
@@ -18,31 +19,40 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
   ".woff2": "font/woff2",
   ".woff": "font/woff",
   ".ttf": "font/ttf",
 };
 
-buildSite();
+/**
+ * Spawns build.mjs in a fresh Node process so edits to site.config.js,
+ * templates.mjs, or markdown.mjs always take effect without restarting dev.
+ */
+function runFreshBuild() {
+  try {
+    execFileSync(process.execPath, [BUILD_SCRIPT], { cwd: ROOT, stdio: "inherit" });
+  } catch (err) {
+    console.error("Build failed:", err.message);
+  }
+}
 
-// Watch content and source files for instant rebuilds
+runFreshBuild();
+
 let rebuildTimer = null;
 function scheduleRebuild(label) {
   clearTimeout(rebuildTimer);
   rebuildTimer = setTimeout(() => {
-    try {
-      console.log(`\nChanged: ${label} — rebuilding…`);
-      buildSite();
-    } catch (err) {
-      console.error("Build error:", err);
-    }
-  }, 80);
+    console.log(`\nChanged: ${label} — rebuilding…`);
+    runFreshBuild();
+  }, 90);
 }
 
-for (const watchTarget of ["content", "src", "site.config.js"]) {
+for (const watchTarget of ["content", "src", "scripts", "site.config.js"]) {
   const full = path.join(ROOT, watchTarget);
   if (fs.existsSync(full)) {
     fs.watch(full, { recursive: true }, (_event, filename) => {
+      if (filename && filename.includes("dev.mjs")) return;
       scheduleRebuild(filename || watchTarget);
     });
   }

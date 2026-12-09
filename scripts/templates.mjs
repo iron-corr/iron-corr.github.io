@@ -37,6 +37,16 @@ function renderStatusGlyph(status) {
   return `<span class="status-glyph" title="${escapeHtml(info.label)}: ${escapeHtml(info.description)}" aria-label="${escapeHtml(info.label)}">${info.glyph}</span>`;
 }
 
+const FLEUR_DE_LIS_SVG = `<svg class="brand-lys" viewBox="0 0 64 64" width="16" height="16" fill="currentColor" aria-hidden="true">
+  <path d="M32 5C28.2 12.2 24.4 20.6 25.8 34.5H38.2C39.6 20.6 35.8 12.2 32 5Z"/>
+  <path d="M24.6 34.5C22.4 24.5 16.4 17.5 10.6 20.4C6.5 22.4 6.8 29.2 12.2 31.4C14.8 32.4 17.1 30.8 16.4 28.4C15.9 26.8 14.1 26.7 13.5 27.9C11.9 27.1 11.9 24.6 14 24.1C17.4 23.3 19.6 28.4 20.4 34.5H24.6Z"/>
+  <path d="M39.4 34.5C41.6 24.5 47.6 17.5 53.4 20.4C57.5 22.4 57.2 29.2 51.8 31.4C49.2 32.4 46.9 30.8 47.6 28.4C48.1 26.8 49.9 26.7 50.5 27.9C52.1 27.1 52.1 24.6 50 24.1C46.6 23.3 44.4 28.4 43.6 34.5H39.4Z"/>
+  <rect x="17" y="36.2" width="30" height="4.4" rx="2.2"/>
+  <path d="M27.4 42.2H36.6C35.8 49.4 34.2 54.4 32 59C29.8 54.4 28.2 49.4 27.4 42.2Z"/>
+  <path d="M25.6 42.2H21.2C20.5 47.4 18.2 50.8 14.8 51.6C17.6 54.2 22.4 52.8 24.8 47.4C25.3 45.9 25.5 44.1 25.6 42.2Z"/>
+  <path d="M38.4 42.2H42.8C43.5 47.4 45.8 50.8 49.2 51.6C46.4 54.2 41.6 52.8 39.2 47.4C38.7 45.9 38.5 44.1 38.4 42.2Z"/>
+</svg>`;
+
 function renderHeader(config, activePath) {
   const navLinks = config.nav
     .map((item) => {
@@ -50,7 +60,10 @@ function renderHeader(config, activePath) {
   return `
   <header class="site-header">
     <div class="header-inner">
-      <a href="/" class="site-brand" aria-label="${escapeHtml(config.name)} — Home">${escapeHtml(config.name)}</a>
+      <a href="/" class="site-brand" aria-label="${escapeHtml(config.name)} — Home">
+        ${FLEUR_DE_LIS_SVG}
+        <span>${escapeHtml(config.name)}</span>
+      </a>
       <nav class="site-nav" aria-label="Primary navigation">
         <div class="nav-links">${navLinks}</div>
         <div class="nav-actions">
@@ -119,7 +132,13 @@ function renderCommandPalette() {
       </div>
     </div>
   </div>
-  <div class="hover-preview" id="hover-preview" role="tooltip" hidden></div>`;
+  <div class="hover-preview" id="hover-preview" role="tooltip" hidden></div>
+  <div class="lightbox-backdrop" id="image-lightbox" hidden aria-hidden="true">
+    <figure class="lightbox-figure" role="dialog" aria-modal="true" aria-label="Image preview">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>`;
 }
 
 export function renderNewsletterBlock(config) {
@@ -168,9 +187,8 @@ export function renderBaseLayout({
   <meta property="og:title" content="${escapeHtml(pageTitle)}" />
   <meta property="og:description" content="${escapeHtml(metaDesc)}" />
   <meta property="og:type" content="website" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/styles/fonts.css" />
   <link rel="stylesheet" href="/assets/katex/katex.min.css" />
   <link rel="stylesheet" href="/styles/tokens.css" />
   <link rel="stylesheet" href="/styles/main.css" />

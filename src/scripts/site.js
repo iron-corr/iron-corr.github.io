@@ -26,16 +26,34 @@
     btn.addEventListener("click", toggleTheme);
   });
 
-  /* 2. Sidenotes: keyboard toggle + desktop hover highlight */
+  /* 2. Sidenotes: keyboard toggle + desktop hover highlight + desktop click pulse */
+  const isWideDesktop = () =>
+    window.matchMedia && window.matchMedia("(min-width: 1280px)").matches;
+
   document.querySelectorAll("label.margin-toggle").forEach((label) => {
     const inputId = label.getAttribute("for");
     const input = inputId ? document.getElementById(inputId) : null;
     const note = input ? input.nextElementSibling : null;
 
+    label.addEventListener("click", (e) => {
+      if (isWideDesktop() && note) {
+        e.preventDefault();
+        note.classList.remove("is-pulsing");
+        void note.offsetWidth;
+        note.classList.add("is-pulsing");
+        setTimeout(() => note.classList.remove("is-pulsing"), 1200);
+      }
+    });
+
     label.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        if (input) input.checked = !input.checked;
+        if (isWideDesktop() && note) {
+          note.classList.add("is-pulsing");
+          setTimeout(() => note.classList.remove("is-pulsing"), 1200);
+        } else if (input) {
+          input.checked = !input.checked;
+        }
       }
     });
 
@@ -416,6 +434,39 @@
           entry.hidden = shelf !== "all" && entry.getAttribute("data-shelf") !== shelf;
         });
       });
+    });
+  }
+
+  /* 9. Click-to-Zoom Image Lightbox */
+  const lightbox = document.getElementById("image-lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxCaption = document.getElementById("lightbox-caption");
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    lightbox.setAttribute("aria-hidden", "true");
+    if (lightboxImg) lightboxImg.src = "";
+  }
+
+  if (lightbox && lightboxImg) {
+    document.addEventListener("click", (e) => {
+      const img = e.target.closest("img[data-zoomable]");
+      if (!img) return;
+      lightboxImg.src = img.currentSrc || img.src;
+      lightboxImg.alt = img.alt || "";
+      if (lightboxCaption) {
+        const cap = img.getAttribute("data-caption") || img.alt || "";
+        lightboxCaption.textContent = cap;
+        lightboxCaption.hidden = !cap;
+      }
+      lightbox.hidden = false;
+      lightbox.setAttribute("aria-hidden", "false");
+    });
+
+    lightbox.addEventListener("click", closeLightbox);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
     });
   }
 })();

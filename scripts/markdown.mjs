@@ -292,6 +292,21 @@ export function renderMarkdown(source, { docIndex = new Map(), currentUrl = "", 
 
       return `<a href="${escapeHtml(href || "#")}"${titleAttr}>${label}</a>`;
     },
+
+    image({ href, title, text }) {
+      const caption = title || text || "";
+      return `<img src="${escapeHtml(href || "")}" alt="${escapeHtml(text || "")}"${title ? ` title="${escapeHtml(title)}"` : ""} loading="lazy" decoding="async" data-zoomable data-caption="${escapeHtml(caption)}" />`;
+    },
+
+    paragraph({ tokens: pTokens }) {
+      if (pTokens && pTokens.length === 1 && pTokens[0].type === "image") {
+        const img = pTokens[0];
+        const caption = img.title || img.text || "";
+        const imgTag = `<img src="${escapeHtml(img.href || "")}" alt="${escapeHtml(img.text || "")}" loading="lazy" decoding="async" data-zoomable data-caption="${escapeHtml(caption)}" />`;
+        return `<figure class="prose-figure">${imgTag}${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ""}</figure>\n`;
+      }
+      return `<p>${this.parser.parseInline(pTokens)}</p>\n`;
+    },
   };
 
   md.use({ renderer });

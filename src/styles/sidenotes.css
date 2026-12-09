@@ -286,7 +286,7 @@ input.margin-toggle:checked + .marginnote {
   }
 
   label.margin-toggle {
-    cursor: default;
+    cursor: pointer;
     padding: 0 0.1rem;
     margin: 0;
   }
@@ -310,7 +310,18 @@ input.margin-toggle:checked + .marginnote {
     line-height: 1.48;
     color: var(--ink-muted);
     position: relative;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, transform 0.18s ease;
+  }
+
+  /* Keep right-margin alignment consistent when sidenotes sit inside lists or blockquotes */
+  .prose li .sidenote,
+  .prose li .marginnote {
+    margin-right: -283px;
+  }
+
+  .prose blockquote .sidenote,
+  .prose blockquote .marginnote {
+    margin-right: -283px;
   }
 
   .sidenote:hover,
@@ -318,6 +329,16 @@ input.margin-toggle:checked + .marginnote {
   .sidenote.is-highlighted,
   .marginnote.is-highlighted {
     color: var(--ink);
+  }
+
+  .sidenote.is-pulsing,
+  .marginnote.is-pulsing {
+    color: var(--ink);
+    transform: translateX(-3px);
+  }
+
+  .sidenote.is-pulsing .sidenote-index {
+    color: var(--accent);
   }
 }
 

@@ -29,11 +29,13 @@ const requiredFiles = [
   "sitemap.xml",
   "search.json",
   "previews.json",
+  "styles/fonts.css",
   "styles/tokens.css",
   "styles/main.css",
   "styles/sidenotes.css",
   "styles/components.css",
   "scripts/site.js",
+  "assets/favicon.svg",
   "assets/katex/katex.min.css",
 ];
 
@@ -52,12 +54,18 @@ for (const doc of [...essays, ...notes]) {
   assert.ok(html.includes('name="viewport"'), `Viewport meta missing in ${doc.url}`);
 }
 
-// 4. Verify sidenotes, KaTeX, TOC, and backlinks rendered properly
+// 4. Verify sidenotes, KaTeX, TOC, self-hosted fonts, fleur-de-lis, and backlinks rendered properly
 const essayHtml = readDist(`essays/${essays[0].slug}/index.html`);
 assert.ok(essayHtml.includes('class="sidenote"'), "Expected Tufte sidenote markup in sample essay");
 assert.ok(essayHtml.includes('class="katex"'), "Expected rendered KaTeX math in sample essay");
 assert.ok(essayHtml.includes('class="toc-mobile"'), "Expected mobile collapsible TOC in sample essay");
+assert.ok(essayHtml.includes('class="brand-lys"'), "Expected Fleur-de-lis SVG emblem in header");
+assert.ok(essayHtml.includes('id="image-lightbox"'), "Expected image lightbox markup");
+assert.ok(!essayHtml.includes("fonts.googleapis.com"), "Expected zero external Google Fonts links");
 assert.ok(!essayHtml.includes("@@TOKEN_"), "Unreplaced token placeholder found in HTML");
+
+const fontFiles = fs.readdirSync(path.join(DIST, "assets", "fonts")).filter((f) => f.endsWith(".woff2"));
+assert.ok(fontFiles.length >= 4, `Expected self-hosted woff2 font files, found ${fontFiles.length}`);
 
 // 5. Verify backlinks exist on linked note
 const linkedNote = notes.find((n) => {
