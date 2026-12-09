@@ -1,62 +1,62 @@
 /* ==========================================================================
    Design Tokens — Scholarly Monograph (Paper & Ink)
-   Accent: Oxford Oxblood Rubrication (#8C2D19)
+   Accent: Archival Navy (#1F3A5F)
    ========================================================================== */
 
 :root,
 [data-theme="paper"] {
-  --bg: #FAF8F5;
-  --bg-elevated: #F2EEE7;
-  --bg-code: #F4F0E9;
-  --border: #E2DCD2;
-  --border-strong: #CCC4B7;
+  --bg: #FDFDFC;
+  --bg-elevated: #F6F7F9;
+  --bg-code: #F7F8FA;
+  --border: #E5E7EB;
+  --border-strong: #CBD0D8;
 
-  --ink: #171615;
-  --ink-secondary: #5C574F;
-  --ink-muted: #8A8378;
+  --ink: #141619;
+  --ink-secondary: #4E5560;
+  --ink-muted: #7B8390;
 
-  /* Oxford Oxblood rubrication */
-  --accent: #8C2D19;
-  --accent-hover: #6D2010;
-  --accent-soft: rgba(140, 45, 25, 0.08);
-  --link-underline: rgba(140, 45, 25, 0.34);
+  /* Archival Navy accent */
+  --accent: #1F3A5F;
+  --accent-hover: #142845;
+  --accent-soft: rgba(31, 58, 95, 0.08);
+  --link-underline: rgba(31, 58, 95, 0.34);
 
-  /* Editorial code syntax (muted archival ink, never neon) */
-  --syn-comment: #8A8378;
-  --syn-keyword: #8C2D19;
-  --syn-string: #2C5530;
-  --syn-number: #7A4B12;
-  --syn-title: #1F3A5F;
-  --syn-attr: #5E456B;
+  /* Editorial code syntax (cool archival ink, zero red cast) */
+  --syn-comment: #7B8390;
+  --syn-keyword: #1F3A5F;
+  --syn-string: #265947;
+  --syn-number: #4A5A78;
+  --syn-title: #2B4C7E;
+  --syn-attr: #524B75;
 
-  --shadow-popover: 0 12px 32px rgba(23, 22, 21, 0.09), 0 2px 6px rgba(23, 22, 21, 0.05);
-  --shadow-modal: 0 24px 64px rgba(23, 22, 21, 0.22);
+  --shadow-popover: 0 12px 32px rgba(20, 22, 25, 0.08), 0 2px 6px rgba(20, 22, 25, 0.04);
+  --shadow-modal: 0 24px 64px rgba(20, 22, 25, 0.2);
   color-scheme: light;
 }
 
 [data-theme="ink"] {
-  --bg: #141413;
-  --bg-elevated: #1D1C1A;
-  --bg-code: #1A1917;
-  --border: #2C2926;
-  --border-strong: #3E3A35;
+  --bg: #111317;
+  --bg-elevated: #191C22;
+  --bg-code: #16191F;
+  --border: #272B33;
+  --border-strong: #39404D;
 
-  --ink: #E9E5DD;
-  --ink-secondary: #A39D93;
-  --ink-muted: #706B63;
+  --ink: #ECEEF2;
+  --ink-secondary: #9CA3AF;
+  --ink-muted: #6E7685;
 
-  /* Luminous warm oxblood / terracotta on charcoal */
-  --accent: #D97E66;
-  --accent-hover: #EA9882;
-  --accent-soft: rgba(217, 126, 102, 0.13);
-  --link-underline: rgba(217, 126, 102, 0.42);
+  /* Luminous archival slate-blue on charcoal */
+  --accent: #7FA7D8;
+  --accent-hover: #A0C0E8;
+  --accent-soft: rgba(127, 167, 216, 0.14);
+  --link-underline: rgba(127, 167, 216, 0.42);
 
-  --syn-comment: #767067;
-  --syn-keyword: #E08A73;
-  --syn-string: #8BB88E;
-  --syn-number: #D4A96A;
-  --syn-title: #8CAFD4;
-  --syn-attr: #BFA2CE;
+  --syn-comment: #6E7685;
+  --syn-keyword: #7FA7D8;
+  --syn-string: #7FB8A0;
+  --syn-number: #A6B8D6;
+  --syn-title: #9BC0EA;
+  --syn-attr: #B4A8D9;
 
   --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.65);

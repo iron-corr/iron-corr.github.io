@@ -10,7 +10,7 @@ export default {
   url: "https://iron-corr.github.io",
   language: "en",
 
-  // Accent palette: Oxford Oxblood rubrication (defined in src/styles/tokens.css)
+  // Accent palette: Archival Navy (#1F3A5F) (defined in src/styles/tokens.css)
   defaultTheme: "paper", // "paper" | "ink"
 
   // Primary navigation (keep concise for clean desktop & mobile layout)

@@ -12,7 +12,7 @@ tags:
 summary: "Starter specimen showing how Tufte sidenotes, KaTeX formulas, code blocks, and digital garden backlinks render across desktop and mobile."
 ---
 
-Replace or delete this file in `content/essays/specimen.md` once you publish your first essay. Every paragraph is set in *Newsreader* at a disciplined measure (`62ch`) with archival paper contrast and Oxford Oxblood rubrication.[^1]
+Replace or delete this file in `content/essays/specimen.md` once you publish your first essay. Every paragraph is set in *Newsreader* at a disciplined measure (`62ch`) with crisp archival paper contrast and Archival Navy accents.[^1]
 
 [^1]: On wide desktop viewports (`>= 1280px`), numbered footnotes automatically float into the right margin as Tufte-style sidenotes. On tablets and mobile screens, tapping the superscript number expands this note inline without jumping to the bottom of the page.
 

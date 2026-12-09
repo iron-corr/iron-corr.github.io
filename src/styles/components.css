@@ -131,7 +131,7 @@
 .newsletter-form button:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #FAF8F5;
+  color: #FDFDFC;
 }
 
 .newsletter-pending {
