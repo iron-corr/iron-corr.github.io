@@ -11,7 +11,7 @@ export default {
   language: "en",
 
   // Accent palette: Archival Navy (#1F3A5F) (defined in src/styles/tokens.css)
-  defaultTheme: "paper", // "paper" | "ink"
+  defaultTheme: "ink", // "ink" | "paper"
 
   // Primary navigation (keep concise for clean desktop & mobile layout)
   nav: [
