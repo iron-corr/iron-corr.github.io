@@ -1,0 +1,376 @@
+/* ==========================================================================
+   Article Layout, Quiet Left TOC & Discreet Tufte/Gwern Sidenotes
+   - Desktop >= 1280px: centered 64ch reading column, whisper-quiet left TOC,
+     unboxed right-margin sidenotes
+   - Mobile/Tablet < 1280px: single column, hairline collapsible <details> TOC,
+     zero-JS tap-to-expand inline sidenotes
+   ========================================================================== */
+
+.monograph-shell {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.monograph-article {
+  min-width: 0;
+  max-width: var(--measure);
+  margin: 0 auto;
+  position: relative;
+}
+
+.article-header {
+  margin-bottom: 1.85rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.article-title {
+  margin: 0 0 0.4rem;
+  font-size: var(--text-h1);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.article-subtitle {
+  margin: 0 0 0.85rem;
+  font-size: 1.04rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+.article-meta-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.article-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+}
+
+.article-raw-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.text-btn,
+.text-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.text-btn:hover,
+.text-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Table of Contents (Whisper-Quiet Desktop Rail + Hairline Mobile Details)
+   ========================================================================== */
+
+.toc-rail,
+.toc-rail-empty {
+  display: none;
+}
+
+.toc-mobile {
+  display: block;
+  margin: 0 0 1.65rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.toc-mobile summary {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+
+.toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-mobile summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+
+.toc-mobile[open] summary::after {
+  content: "−";
+}
+
+.toc-count {
+  color: var(--ink-muted);
+  margin-left: 0.35rem;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0.55rem 0 0.2rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.toc-item a {
+  display: block;
+  font-size: 0.87rem;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 0.12rem 0;
+}
+
+.toc-item a:hover,
+.toc-item a.is-current {
+  color: var(--accent);
+}
+
+.toc-depth-3 {
+  padding-left: 0.85rem;
+}
+
+/* ==========================================================================
+   Discreet Tufte / Gwern Sidenotes
+   Mobile/Tablet < 1280px: Zero-JS tap-to-expand inline note (unboxed)
+   ========================================================================== */
+
+.sidenote-wrapper {
+  display: inline;
+}
+
+input.margin-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+label.margin-toggle {
+  cursor: pointer;
+  display: inline-block;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  font-weight: 500;
+  vertical-align: super;
+  line-height: 0;
+  padding: 0.65rem 0.45rem;
+  margin: -0.65rem -0.25rem;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+label.sidenote-number::after {
+  content: attr(data-sn-num);
+  display: inline-block;
+  padding: 0.04em 0.18em;
+}
+
+.sidenote,
+.marginnote {
+  display: none;
+  font-size: 0.88rem;
+  line-height: 1.54;
+  color: var(--ink-secondary);
+  font-style: normal;
+  font-weight: 400;
+}
+
+input.margin-toggle:checked + .sidenote,
+input.margin-toggle:checked + .marginnote {
+  display: block;
+  margin: 0.75rem 0 1rem;
+  padding: 0.15rem 0 0.15rem 0.95rem;
+  border-left: 1.5px solid var(--accent);
+}
+
+.sidenote-index {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Wide Desktop (>= 1280px): 3-Column Quiet Margin Layout
+   ========================================================================== */
+
+@media (min-width: 1280px) {
+  .monograph-shell {
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 195px minmax(0, var(--measure)) 250px;
+    column-gap: 3rem;
+    align-items: start;
+    justify-content: center;
+  }
+
+  .monograph-article {
+    grid-column: 2;
+    margin: 0;
+    width: 100%;
+  }
+
+  .toc-rail {
+    display: block;
+    grid-column: 1;
+    opacity: 0.55;
+    transition: opacity 0.18s ease;
+  }
+
+  .toc-rail:hover {
+    opacity: 1;
+  }
+
+  .toc-sticky {
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+  }
+
+  .toc-title {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .toc-list {
+    margin-top: 0;
+    border-left: 1px solid var(--border);
+    padding-left: 0.75rem;
+  }
+
+  .toc-item a {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .toc-item a.is-current {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .toc-mobile {
+    display: none;
+  }
+
+  label.margin-toggle {
+    cursor: pointer;
+    padding: 0 0.1rem;
+    margin: 0;
+  }
+
+  label.marginnote-symbol {
+    display: none;
+  }
+
+  .sidenote,
+  .marginnote {
+    display: block !important;
+    float: right;
+    clear: right;
+    width: 235px;
+    margin-right: -283px;
+    margin-top: 0.15rem;
+    margin-bottom: 0.95rem;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: var(--ink-muted);
+    position: relative;
+    transition: color 0.15s ease, transform 0.18s ease;
+  }
+
+  /* Keep right-margin alignment consistent when sidenotes sit inside lists or blockquotes */
+  .prose li .sidenote,
+  .prose li .marginnote {
+    margin-right: -283px;
+  }
+
+  .prose blockquote .sidenote,
+  .prose blockquote .marginnote {
+    margin-right: -283px;
+  }
+
+  .sidenote:hover,
+  .marginnote:hover,
+  .sidenote.is-highlighted,
+  .marginnote.is-highlighted {
+    color: var(--ink);
+  }
+
+  .sidenote.is-pulsing,
+  .marginnote.is-pulsing {
+    color: var(--ink);
+    transform: translateX(-3px);
+  }
+
+  .sidenote.is-pulsing .sidenote-index {
+    color: var(--accent);
+  }
+}
+
+/* ==========================================================================
+   Backlinks Section
+   ========================================================================== */
+
+.backlinks-section {
+  margin-top: 2.6rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.backlinks-list {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.backlinks-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.backlink-kind {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}

@@ -1,0 +1,26 @@
+{
+  "/essays/specimen/": {
+    "title": "Monograph Specimen",
+    "kind": "Essay",
+    "status": "essay",
+    "date": "2026-12-09",
+    "excerpt": "Starter specimen showing how Tufte sidenotes, KaTeX formulas, code blocks, and digital garden backlinks render across desktop and mobile.",
+    "minutes": 1
+  },
+  "/notes/evergreen-notes/": {
+    "title": "Evergreen Notes",
+    "kind": "Note",
+    "status": "settled",
+    "date": "2026-12-09",
+    "excerpt": "Short placeholder note showing how settled notes connect to essays and other fragments.",
+    "minutes": 1
+  },
+  "/notes/working-fragment/": {
+    "title": "Working Fragment",
+    "kind": "Note",
+    "status": "seed",
+    "date": "2026-12-09",
+    "excerpt": "Example seed-stage note demonstrating maturity filtering and bidirectional backlinks.",
+    "minutes": 1
+  }
+}
